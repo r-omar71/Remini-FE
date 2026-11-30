@@ -1,0 +1,62 @@
+# ── OS / editors ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+*.iml
+# Shared VS Code settings are committed; personal ones are not.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# ── Secrets (never commit) ─────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+key.properties
+google-services.json
+GoogleService-Info.plist
+
+# ── Flutter / Dart ─────────────────────────────────────────
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+*.g.dart.tmp
+
+# Generated translations (rebuilt by `flutter pub get`)
+lib/l10n/generated/
+
+# ── Android ────────────────────────────────────────────────
+android/.gradle/
+android/captures/
+android/local.properties
+android/**/GeneratedPluginRegistrant.java
+android/app/debug/
+android/app/profile/
+android/app/release/
+
+# ── iOS ────────────────────────────────────────────────────
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/ephemeral/
+ios/Pods/
+ios/.symlinks/
+ios/Runner/GeneratedPluginRegistrant.*
+ios/build/
+**/xcuserdata/
+**/DerivedData/
+
+# ── Media of real people (never commit, including teammates) ─
+test_media/
+
+# ── Misc ───────────────────────────────────────────────────
+*.log

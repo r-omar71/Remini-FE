@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "Dart-Code.flutter",
+    "Dart-Code.dart-code",
+    "FelixAngelov.bloc",
+    "EditorConfig.EditorConfig",
+    "redhat.vscode-yaml",
+    "eamodio.gitlens"
+  ]
+}
