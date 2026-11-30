@@ -1,0 +1,9 @@
+// iOS signing, set once per computer.
+//
+// 1. Copy this file to Signing.xcconfig (same folder). That copy is git-ignored.
+// 2. Put your Apple team ID below. Find it in Xcode → Settings → Accounts →
+//    your Apple ID → the team's ID, or at developer.apple.com → Membership.
+//
+// Without it, building for a real iPhone/iPad stops with
+// "Signing requires a development team". Simulators and Android don't need it.
+DEVELOPMENT_TEAM = YOUR_TEAM_ID

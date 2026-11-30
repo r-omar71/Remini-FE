@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Remini",
+  "@appTitle": {
+    "description": "App name shown in the task switcher and app bar."
+  }
+}

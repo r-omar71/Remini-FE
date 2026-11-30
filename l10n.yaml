@@ -1,0 +1,8 @@
+# Translations: edit lib/l10n/app_en.arb (template) and lib/l10n/app_ar.arb.
+# Code is generated into lib/l10n/generated/ on `flutter pub get` / `flutter gen-l10n`.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/generated
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

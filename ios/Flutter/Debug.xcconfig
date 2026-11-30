@@ -1,0 +1,3 @@
+#include "Generated.xcconfig"
+// Your own Apple signing team, kept out of git. See Signing.xcconfig.example.
+#include? "Signing.xcconfig"

@@ -1,0 +1,37 @@
+name: remini
+description: Remini, an adaptive reminiscence app for people with cognitive impairment.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # UI (Material moved out of the Flutter SDK into this package in 3.47)
+  material_ui: ^1.1.0
+  intl: any # version is pinned by flutter_localizations
+
+  # State management and navigation
+  flutter_bloc: ^9.1.0
+  equatable: ^3.0.0
+  go_router: ^18.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  bloc_test: ^10.0.0
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+  generate: true # builds lib/l10n/generated/ from the .arb files
+
+  assets:
+    - assets/models/ # exported .tflite models go here
