@@ -44,6 +44,9 @@ separately and will plug it in later. Until then:
 - Never commit passwords, `.env` files, or photos of real people (us included).
 - More in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Trello: https://trello.com/b/6b0615cae8b137892753e7ee
+## Links
+
+- Trello: _add the board link here_
+- Jira: _add the board link here_
 
 Marwa · Shumokh · Remas · Reman · Ghaida. Supervised by Dr. Muna Altherwi.

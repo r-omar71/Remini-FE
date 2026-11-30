@@ -2,9 +2,9 @@
 
 <!-- One or two sentences. -->
 
-## Trello card
+## Task
 
-<!-- Paste the card link, e.g. https://trello.com/c/IMRXIx2c -->
+<!-- Paste the link to the Trello card or Jira ticket. -->
 
 ## How did you test it?
 
