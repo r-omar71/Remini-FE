@@ -120,7 +120,7 @@ class _Dashboard extends StatelessWidget {
             children: [
               step(2, start),
               SizedBox(height: gap),
-              SizedBox(height: size.isPhone ? 270 : 300, child: step(3, chart)),
+              SizedBox(height: size.isPhone ? 240 : 300, child: step(3, chart)),
             ],
           ),
         };

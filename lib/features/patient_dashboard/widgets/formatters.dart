@@ -25,3 +25,8 @@ class DashboardFormat {
   String time(DateTime date) =>
       (DateFormat.jm(_locale)..useNativeDigits = false).format(date);
 }
+
+/// Wraps text the user typed (names, descriptions) so it keeps its own
+/// direction inside a sentence: an English name doesn't jumble an Arabic line,
+/// and the other way round.
+String isolateTyped(String text) => '\u2068$text\u2069';

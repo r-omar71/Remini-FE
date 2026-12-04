@@ -59,25 +59,39 @@ void main() {
       });
     }
 
-    testWidgets('tapping a chart point moves the tooltip', (tester) async {
+    testWidgets('shows the chart tooltip only after a tap', (tester) async {
       await setSize(tester, const Size(1280, 800));
       await tester.pumpApp(const PatientDashboardPage());
       await tester.pumpAndSettle();
 
-      // The latest session (70% positive) is selected first.
       final chart = find.byType(TrendChart);
-      expect(
-        find.descendant(of: chart, matching: find.text('70% positive')),
-        findsOneWidget,
-      );
+      Finder tooltip(String text) =>
+          find.descendant(of: chart, matching: find.text(text));
 
-      // Tap near the start of the chart: an older session.
+      // Nothing is selected at first.
+      expect(tooltip('70% positive'), findsNothing);
+
+      // Tap the latest session (the end of the chart): its tooltip shows.
+      final topRight = tester.getTopRight(chart);
+      await tester.tapAt(topRight + const Offset(-30, 100));
+      await tester.pumpAndSettle();
+      expect(tooltip('70% positive'), findsOneWidget);
+
+      // Tap an older session: the tooltip moves to it.
       final topLeft = tester.getTopLeft(chart);
       await tester.tapAt(topLeft + const Offset(70, 100));
       await tester.pumpAndSettle();
-
+      expect(tooltip('70% positive'), findsNothing);
       expect(
-        find.descendant(of: chart, matching: find.text('70% positive')),
+        find.descendant(of: chart, matching: find.textContaining('% positive')),
+        findsOneWidget,
+      );
+
+      // Tap outside the chart: the tooltip goes away.
+      await tester.tapAt(const Offset(640, 20));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: chart, matching: find.textContaining('% positive')),
         findsNothing,
       );
     });

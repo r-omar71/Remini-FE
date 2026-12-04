@@ -23,7 +23,6 @@ class PatientGreeting extends StatelessWidget {
     final theme = Theme.of(context);
     final age = patient.ageOn(DateTime.now());
     final details = [
-      l10n.dashboardWelcomeBack,
       if (age != null) l10n.dashboardAge(age),
       l10n.dashboardMemoryBank(memoryBankSize),
     ].join(' · ');
@@ -34,7 +33,7 @@ class PatientGreeting extends StatelessWidget {
         Text(
           patient.name,
           style: theme.textTheme.headlineLarge?.copyWith(
-            fontSize: size.isPhone ? 30 : 38,
+            fontSize: size.isPhone ? 26 : 38,
           ),
         ),
         const SizedBox(height: 6),

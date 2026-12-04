@@ -7,8 +7,11 @@ class ReactionStackBar extends StatelessWidget {
   const ReactionStackBar({
     required this.positive,
     required this.neutral,
+    this.height = 7,
     super.key,
   });
+
+  final double height;
 
   final int positive;
   final int neutral;
@@ -21,7 +24,7 @@ class ReactionStackBar extends StatelessWidget {
       duration: const Duration(milliseconds: 800),
       curve: Curves.easeOutCubic,
       builder: (context, grow, _) => SizedBox(
-        height: 7,
+        height: height,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: FractionallySizedBox(
@@ -46,7 +49,7 @@ class ReactionStackBar extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: const BorderRadius.all(Radius.circular(6)),
+        borderRadius: BorderRadius.all(Radius.circular(height)),
       ),
       child: const SizedBox.expand(),
     ),

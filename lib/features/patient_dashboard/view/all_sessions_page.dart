@@ -10,6 +10,7 @@ import 'package:remini/features/patient_dashboard/models/sessions_filter.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_repository.dart';
 import 'package:remini/features/patient_dashboard/view/session_details_page.dart';
 import 'package:remini/features/patient_dashboard/widgets/dashboard_header.dart';
+import 'package:remini/features/patient_dashboard/widgets/formatters.dart';
 import 'package:remini/features/patient_dashboard/widgets/period_menu.dart';
 import 'package:remini/features/patient_dashboard/widgets/session_month_group.dart';
 import 'package:remini/features/patient_dashboard/widgets/session_stat_card.dart';
@@ -242,7 +243,7 @@ class _Header extends StatelessWidget {
     final subtitle = [
       // As typed, never translated. Isolated so an English name doesn't
       // jumble the order of an Arabic line (and the other way round).
-      '\u2068${state.patient!.name}\u2069',
+      isolateTyped(state.patient!.name),
       l10n.allSessionsCount(count),
       l10n.allSessionsNewestFirst,
     ].join(' · ');

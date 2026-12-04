@@ -1,7 +1,6 @@
 {
   "@@locale": "ar",
   "appTitle": "ريميني",
-  "dashboardWelcomeBack": "أهلًا بعودتك",
   "dashboardAge": "العمر {age}",
   "dashboardMemoryBank": "{count, plural, =0{لا توجد صور في بنك الذكريات بعد} =1{صورة واحدة في بنك الذكريات} =2{صورتان في بنك الذكريات} few{{count} صور في بنك الذكريات} many{{count} صورة في بنك الذكريات} other{{count} صورة في بنك الذكريات}}",
   "dashboardLanguageTooltip": "English",
@@ -32,8 +31,6 @@
   "errorPatientNotFound": "تعذّر العثور على هذا المريض.",
   "errorNetwork": "لا يوجد اتصال بالخادم. تحقّق من الإنترنت وحاول مرة أخرى.",
   "errorUnknown": "حدث خطأ ما. حاول مرة أخرى.",
-  "sessionDetailsTitle": "تفاصيل الجلسة",
-  "sessionDetailsPlaceholder": "تفاصيل الجلسة قادمة في الخطوة التالية.",
   "runSessionTitle": "الجلسة",
   "runSessionPlaceholder": "شاشة الجلسة تُبنى لاحقًا. تبقى هذه الشاشة دائمًا بالوضع الأفقي.",
   "allSessionsTitle": "كل الجلسات",
@@ -47,5 +44,12 @@
   "allSessionsNeutral": "التفاعلات المحايدة",
   "allSessionsReactionCount": "{count} من أصل {total} تفاعل مع الصور",
   "allSessionsEmpty": "لا توجد جلسات في هذه الفترة",
-  "allSessionsLoadError": "تعذّر تحميل الجلسات."
+  "allSessionsLoadError": "تعذّر تحميل الجلسات.",
+  "sessionDetailsDuration": "المدة",
+  "sessionDetailsMemoriesShown": "الذكريات المعروضة",
+  "sessionDetailsListTitle": "التفاعل مع كل ذكرى، بترتيب عرضها",
+  "sessionDetailsMemoryCount": "{count, plural, =1{ذكرى واحدة} =2{ذكريان} few{{count} ذكريات} other{{count} ذكرى}}",
+  "sessionDetailsShownFor": "عُرضت لمدة {seconds} ث",
+  "sessionDetailsLoadError": "تعذّر تحميل هذه الجلسة.",
+  "errorSessionNotFound": "تعذّر العثور على هذه الجلسة."
 }

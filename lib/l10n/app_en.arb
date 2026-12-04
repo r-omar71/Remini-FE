@@ -4,10 +4,6 @@
   "@appTitle": {
     "description": "App name shown in the task switcher and app bar."
   },
-  "dashboardWelcomeBack": "Welcome back",
-  "@dashboardWelcomeBack": {
-    "description": "First part of the line under the patient's name."
-  },
   "dashboardAge": "Age {age}",
   "@dashboardAge": {
     "placeholders": {
@@ -103,8 +99,6 @@
   "errorPatientNotFound": "This patient could not be found.",
   "errorNetwork": "No connection to the server. Check the internet and try again.",
   "errorUnknown": "Something went wrong. Please try again.",
-  "sessionDetailsTitle": "Session details",
-  "sessionDetailsPlaceholder": "Session details are coming in the next step.",
   "runSessionTitle": "Session",
   "runSessionPlaceholder": "The session screen is built next. This screen always stays in landscape.",
   "allSessionsTitle": "All sessions",
@@ -136,5 +130,26 @@
     }
   },
   "allSessionsEmpty": "No sessions in this period",
-  "allSessionsLoadError": "Couldn't load the sessions."
+  "allSessionsLoadError": "Couldn't load the sessions.",
+  "sessionDetailsDuration": "Duration",
+  "sessionDetailsMemoriesShown": "Memories shown",
+  "sessionDetailsListTitle": "Reaction to each memory, in the order shown",
+  "sessionDetailsMemoryCount": "{count, plural, =1{1 memory} other{{count} memories}}",
+  "@sessionDetailsMemoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionDetailsShownFor": "Shown for {seconds} s",
+  "@sessionDetailsShownFor": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionDetailsLoadError": "Couldn't load this session.",
+  "errorSessionNotFound": "This session could not be found."
 }

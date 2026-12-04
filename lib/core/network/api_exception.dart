@@ -27,6 +27,7 @@ class ApiException implements Exception {
   static const String networkCode = 'network_error';
   static const String unknownCode = 'unknown_error';
   static const String patientNotFoundCode = 'patient_not_found';
+  static const String sessionNotFoundCode = 'session_not_found';
 
   final String code;
   final String? message;

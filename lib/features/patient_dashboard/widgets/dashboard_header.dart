@@ -34,7 +34,7 @@ class DashboardHeader extends StatelessWidget {
             Localizations.localeOf(context),
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: size.isPhone ? 8 : 12),
         CircleIconButton(
           icon: Icons.notifications_none_rounded,
           tooltip: l10n.dashboardNotificationsTooltip,
@@ -42,7 +42,7 @@ class DashboardHeader extends StatelessWidget {
           onPressed: onNotificationsPressed,
         ),
         if (caregiver case final caregiver?) ...[
-          const SizedBox(width: 12),
+          SizedBox(width: size.isPhone ? 8 : 12),
           _CaregiverChip(caregiver: caregiver, compact: size.isPhone),
         ],
       ],

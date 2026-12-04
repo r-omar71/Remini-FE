@@ -12,10 +12,10 @@ import 'package:remini/l10n/generated/app_localizations.dart';
 /// * Smooth violet positive line over a fill that fades to clear.
 /// * Dashed grey neutral line.
 /// * Faint dashed gridlines at 0, 25, 50, 75 and 100%.
-/// * Dots only where sessions happened; an open ring marks the selected one
-///   (the latest at first).
-/// * Draws itself in from the start side; tapping a session moves the ring
-///   and the tooltip to it.
+/// * Dots only where sessions happened; an open ring marks the tapped one.
+/// * Draws itself in from the start side. No tooltip at first: tapping a
+///   session shows the ring and tooltip on it, tapping another moves them,
+///   and tapping the same session again or anywhere outside hides them.
 ///
 /// [sessions] must be oldest first. In Arabic the chart is mirrored, so the
 /// newest session is on the left.
@@ -38,7 +38,29 @@ class _TrendChartState extends State<TrendChart>
     parent: _draw,
     curve: Curves.easeInOutCubic,
   );
-  late int _selected = widget.sessions.length - 1;
+
+  /// The tapped session, or null while nothing is selected. Nothing is
+  /// selected at first; a tap on a session shows its tooltip, and a tap on
+  /// the same session or anywhere outside the chart hides it again.
+  int? _selected;
+
+  /// Where the ring and tooltip sit. Stays put while they fade out.
+  int _anchor = 0;
+
+  /// Bumped when a tooltip appears from hidden, so it fades in at the tapped
+  /// session instead of sliding over from the last one.
+  int _appearCount = 0;
+
+  void _select(int? index) {
+    if (index == _selected) return;
+    setState(() {
+      if (index != null) {
+        if (_selected == null) _appearCount++;
+        _anchor = index;
+      }
+      _selected = index;
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -51,7 +73,8 @@ class _TrendChartState extends State<TrendChart>
   void didUpdateWidget(TrendChart old) {
     super.didUpdateWidget(old);
     if (!_sameSessions(old.sessions, widget.sessions)) {
-      _selected = widget.sessions.length - 1;
+      _selected = null;
+      _anchor = 0;
       _playDrawIn();
     }
   }
@@ -95,45 +118,51 @@ class _TrendChartState extends State<TrendChart>
         );
 
         final chart = TweenAnimationBuilder<double>(
-          // Slides the ring, guide and tooltip between sessions.
-          tween: Tween(end: _selected.toDouble()),
-          duration: const Duration(milliseconds: 380),
-          curve: Curves.easeOutCubic,
-          builder: (context, selectedPosition, _) => AnimatedBuilder(
-            animation: _progress,
-            builder: (context, _) {
-              final progress = _progress.value;
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _TrendPainter(
-                        sessions: sessions,
-                        geometry: geometry,
-                        progress: progress,
-                        selected: _selected,
-                        selectedPosition: selectedPosition,
-                        dateLabels: [
-                          for (final s in sessions)
-                            format.axisDate(s.startTime),
-                        ],
-                        labelStyle: labelStyle,
+          // Fades the ring, guide and tooltip in and out.
+          tween: Tween(end: _selected == null ? 0 : 1),
+          duration: const Duration(milliseconds: 180),
+          builder: (context, visibility, _) => TweenAnimationBuilder<double>(
+            key: ValueKey(_appearCount),
+            // Slides the ring, guide and tooltip between sessions.
+            tween: Tween(end: _anchor.toDouble()),
+            duration: const Duration(milliseconds: 380),
+            curve: Curves.easeOutCubic,
+            builder: (context, selectedPosition, _) => AnimatedBuilder(
+              animation: _progress,
+              builder: (context, _) {
+                final progress = _progress.value;
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _TrendPainter(
+                          sessions: sessions,
+                          geometry: geometry,
+                          progress: progress,
+                          selected: _selected,
+                          selectedPosition: selectedPosition,
+                          selectionOpacity: visibility,
+                          dateLabels: [
+                            for (final s in sessions)
+                              format.axisDate(s.startTime),
+                          ],
+                          labelStyle: labelStyle,
+                        ),
                       ),
                     ),
-                  ),
-                  if (sessions.isNotEmpty)
-                    _Tooltip(
-                      geometry: geometry,
-                      sessions: sessions,
-                      selected: _selected,
-                      position: selectedPosition,
-                      // Appears once the line has reached the latest point.
-                      opacity: ((progress - 0.8) / 0.2).clamp(0, 1),
-                    ),
-                ],
-              );
-            },
+                    if (sessions.isNotEmpty && visibility > 0)
+                      _Tooltip(
+                        geometry: geometry,
+                        sessions: sessions,
+                        selected: _anchor,
+                        position: selectedPosition,
+                        opacity: visibility,
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         );
 
@@ -154,13 +183,17 @@ class _TrendChartState extends State<TrendChart>
 
         return Semantics(
           label: l10n.dashboardChartSemantics(sessions.last.percentPositive),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (details) {
-              final index = geometry.nearestIndex(details.localPosition.dx);
-              if (index != _selected) setState(() => _selected = index);
-            },
-            child: chart,
+          child: TapRegion(
+            onTapOutside: (_) => _select(null),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (details) {
+                final index = geometry.nearestIndex(details.localPosition.dx);
+                // Tapping the shown session again hides its tooltip.
+                _select(index == _selected ? null : index);
+              },
+              child: chart,
+            ),
           ),
         );
       },
@@ -230,6 +263,7 @@ class _TrendPainter extends CustomPainter {
     required this.progress,
     required this.selected,
     required this.selectedPosition,
+    required this.selectionOpacity,
     required this.dateLabels,
     required this.labelStyle,
   });
@@ -237,8 +271,11 @@ class _TrendPainter extends CustomPainter {
   final List<SessionSummary> sessions;
   final _ChartGeometry geometry;
   final double progress;
-  final int selected;
+  final int? selected;
   final double selectedPosition;
+
+  /// 0 when nothing is selected, 1 when the ring and guide are fully shown.
+  final double selectionOpacity;
   final List<String> dateLabels;
   final TextStyle labelStyle;
 
@@ -310,13 +347,13 @@ class _TrendPainter extends CustomPainter {
     // Guide from the selected session down to the axis.
     final selectedX = g.x(selectedPosition);
     final selectedY = _lerpY(positive, selectedPosition);
-    final showSelection = revealed(positive.last);
+    final showSelection = selectionOpacity > 0 && revealed(positive.last);
     if (showSelection) {
       canvas.drawLine(
         Offset(selectedX, selectedY),
         Offset(selectedX, g.baseline),
         Paint()
-          ..color = AppColors.neutral.withValues(alpha: 0.7)
+          ..color = AppColors.neutral.withValues(alpha: 0.7 * selectionOpacity)
           ..strokeWidth = 1.5,
       );
     }
@@ -335,14 +372,18 @@ class _TrendPainter extends CustomPainter {
     if (showSelection) {
       final center = Offset(selectedX, selectedY);
       canvas
-        ..drawCircle(center, 8, Paint()..color = AppColors.card)
+        ..drawCircle(
+          center,
+          8,
+          Paint()..color = AppColors.card.withValues(alpha: selectionOpacity),
+        )
         ..drawCircle(
           center,
           7,
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 3
-            ..color = AppColors.primary,
+            ..color = AppColors.primary.withValues(alpha: selectionOpacity),
         );
     }
 
@@ -364,9 +405,10 @@ class _TrendPainter extends CustomPainter {
   }
 
   /// Skips some date labels when sessions are packed tightly, always keeping
-  /// the selected and the latest one.
+  /// the selected (if any) and the latest one.
   bool _labelFits(int i) {
     final g = geometry;
+    final selected = this.selected;
     if (i == selected || i == sessions.length - 1) return true;
     final spacing = sessions.length > 1
         ? (g.plotWidth - g.inset * 2) / (sessions.length - 1)
@@ -375,7 +417,7 @@ class _TrendPainter extends CustomPainter {
     final fromEnd = sessions.length - 1 - i;
     if (fromEnd % every != 0) return false;
     // Keep clear of the selected label.
-    return (i - selected).abs() * spacing >= 56;
+    return selected == null || (i - selected).abs() * spacing >= 56;
   }
 
   void _paintGrid(Canvas canvas, _ChartGeometry g) {
@@ -471,6 +513,7 @@ class _TrendPainter extends CustomPainter {
       old.progress != progress ||
       old.selected != selected ||
       old.selectedPosition != selectedPosition ||
+      old.selectionOpacity != selectionOpacity ||
       old.sessions != sessions ||
       old.geometry.size != geometry.size ||
       old.geometry.direction != geometry.direction ||

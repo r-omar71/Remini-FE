@@ -16,6 +16,10 @@ abstract interface class PatientApi {
   /// newest first, with a count per reaction label.
   Future<Object?> getSessions(String patientId, {int limit = 20});
 
+  /// `GET /sessions/{session_id}`: one session with every photo shown, in
+  /// order, and its reaction (card BE-06).
+  Future<Object?> getSession(String sessionId);
+
   /// `GET /me`: the signed-in caregiver (Sprint 2, once accounts exist).
   Future<Object?> getCurrentUser();
 }
