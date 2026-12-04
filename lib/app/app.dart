@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:remini/app/locale_cubit.dart';
 import 'package:remini/app/router.dart';
 import 'package:remini/core/theme/app_theme.dart';
-import 'package:remini/features/home/repository/patient_repository.dart';
+import 'package:remini/features/patient_dashboard/repository/patient_repository.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
 class ReminiApp extends StatefulWidget {

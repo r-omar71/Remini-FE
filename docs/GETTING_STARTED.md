@@ -97,7 +97,7 @@ lib/
 ├── core/           shared theme, settings, layout sizes, orientation lock
 ├── l10n/           English + Arabic text (all screen text goes here)
 └── features/       one folder per feature
-    └── home/             patient dashboard (bloc/, models/, repository/, view/, widgets/)
+    └── patient_dashboard/  caregiver's patient dashboard (bloc/, models/, repository/, view/, widgets/)
 ```
 
 Each feature keeps its own logic (`bloc/`: bloc, event, state), data (`models/`,

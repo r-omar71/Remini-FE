@@ -11,10 +11,10 @@ abstract final class AppTheme {
   /// Corner radius of the big dashboard cards.
   static const double cardRadius = 26;
 
-  /// Set this once the Inter (English) and Thmanyah Sans (Arabic) font files
-  /// are added under `assets/fonts/` and listed in pubspec.yaml. Until then
-  /// the platform font is used (Roboto on Android, SF on iOS).
-  static const String? fontFamily = null;
+  /// Thmanyah Sans, for English and Arabic (files in `assets/fonts/`,
+  /// listed in pubspec.yaml). It has Light, Regular, Medium, Bold and Black;
+  /// a SemiBold (w600) style uses the nearest of those.
+  static const String fontFamily = 'ThmanyahSans';
 
   static ThemeData light() {
     final colorScheme =

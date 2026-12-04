@@ -4,86 +4,86 @@
   "@appTitle": {
     "description": "App name shown in the task switcher and app bar."
   },
-  "homeWelcomeBack": "Welcome back",
-  "@homeWelcomeBack": {
+  "dashboardWelcomeBack": "Welcome back",
+  "@dashboardWelcomeBack": {
     "description": "First part of the line under the patient's name."
   },
-  "homeAge": "Age {age}",
-  "@homeAge": {
+  "dashboardAge": "Age {age}",
+  "@dashboardAge": {
     "placeholders": {
       "age": {
         "type": "int"
       }
     }
   },
-  "homeMemoryBank": "{count, plural, =0{No photos in the memory bank yet} =1{1 photo in the memory bank} other{{count} photos in the memory bank}}",
-  "@homeMemoryBank": {
+  "dashboardMemoryBank": "{count, plural, =0{No photos in the memory bank yet} =1{1 photo in the memory bank} other{{count} photos in the memory bank}}",
+  "@dashboardMemoryBank": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "homeLanguageTooltip": "العربية",
-  "@homeLanguageTooltip": {
+  "dashboardLanguageTooltip": "العربية",
+  "@dashboardLanguageTooltip": {
     "description": "Globe button tooltip: names the language it switches TO, written in that language."
   },
-  "homeNotificationsTooltip": "Notifications",
-  "homeCaregiverRole": "Caregiver",
-  "@homeCaregiverRole": {
+  "dashboardNotificationsTooltip": "Notifications",
+  "dashboardCaregiverRole": "Caregiver",
+  "@dashboardCaregiverRole": {
     "description": "Role label on the header chip."
   },
-  "homeComingSoon": "Coming soon",
-  "homeStartTitle": "Ready for a session?",
-  "homeStartBody": "Photos are shown one by one while the tablet reads reactions.",
-  "homeStartButton": "Start session",
-  "homeChartTitle": "How the patient is doing",
-  "homeChartRange": "{days, plural, other{Last {days} days}}",
-  "@homeChartRange": {
+  "dashboardComingSoon": "Coming soon",
+  "dashboardStartTitle": "Ready for a session?",
+  "dashboardStartBody": "Photos are shown one by one while the tablet reads reactions.",
+  "dashboardStartButton": "Start session",
+  "dashboardChartTitle": "How the patient is doing",
+  "dashboardChartRange": "{days, plural, other{Last {days} days}}",
+  "@dashboardChartRange": {
     "placeholders": {
       "days": {
         "type": "int"
       }
     }
   },
-  "homeChartEmpty": "No sessions in this period yet",
-  "homeChartTooltipPositive": "{percent}% positive",
-  "@homeChartTooltipPositive": {
+  "dashboardChartEmpty": "No sessions in this period yet",
+  "dashboardChartTooltipPositive": "{percent}% positive",
+  "@dashboardChartTooltipPositive": {
     "placeholders": {
       "percent": {
         "type": "int"
       }
     }
   },
-  "homeChartSemantics": "Trend chart. Latest session: {percent}% positive.",
-  "@homeChartSemantics": {
+  "dashboardChartSemantics": "Trend chart. Latest session: {percent}% positive.",
+  "@dashboardChartSemantics": {
     "placeholders": {
       "percent": {
         "type": "int"
       }
     }
   },
-  "homePhotos": "{count, plural, =1{1 photo} other{{count} photos}}",
-  "@homePhotos": {
+  "dashboardPhotos": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@dashboardPhotos": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "homeRecentSessions": "Recent sessions",
-  "homeShowAll": "Show all",
-  "homeNoSessions": "No sessions yet. Start the first one when you're ready.",
-  "homeDurationMinutes": "{minutes} min",
-  "@homeDurationMinutes": {
+  "dashboardRecentSessions": "Recent sessions",
+  "dashboardShowAll": "Show all",
+  "dashboardNoSessions": "No sessions yet. Start the first one when you're ready.",
+  "dashboardDurationMinutes": "{minutes} min",
+  "@dashboardDurationMinutes": {
     "placeholders": {
       "minutes": {
         "type": "int"
       }
     }
   },
-  "homeReactionSummary": "{positive} positive · {neutral} neutral",
-  "@homeReactionSummary": {
+  "dashboardReactionSummary": "{positive} positive · {neutral} neutral",
+  "@dashboardReactionSummary": {
     "placeholders": {
       "positive": {
         "type": "int"
@@ -93,9 +93,9 @@
       }
     }
   },
-  "homeEndedEarly": "Ended early",
-  "homeLoadError": "Couldn't load the dashboard.",
-  "homeRetry": "Try again",
+  "dashboardEndedEarly": "Ended early",
+  "dashboardLoadError": "Couldn't load the dashboard.",
+  "dashboardRetry": "Try again",
   "reactionPositive": "Positive",
   "reactionNeutral": "Neutral",
   "reactionNegative": "Negative",
@@ -106,5 +106,35 @@
   "sessionDetailsTitle": "Session details",
   "sessionDetailsPlaceholder": "Session details are coming in the next step.",
   "runSessionTitle": "Session",
-  "runSessionPlaceholder": "The session screen is built next. This screen always stays in landscape."
+  "runSessionPlaceholder": "The session screen is built next. This screen always stays in landscape.",
+  "allSessionsTitle": "All sessions",
+  "allSessionsCount": "{count, plural, =0{No sessions} =1{1 session} other{{count} sessions}}",
+  "@allSessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allSessionsNewestFirst": "newest first",
+  "allSessionsAllTime": "All time",
+  "allSessionsDone": "Sessions done",
+  "allSessionsTotalTime": "Total session time",
+  "allSessionsMinutesUnit": "min",
+  "allSessionsPositive": "Positive reactions",
+  "allSessionsNeutral": "Neutral reactions",
+  "allSessionsReactionCount": "{count} of {total} photo reactions",
+  "@allSessionsReactionCount": {
+    "description": "Under the % on the positive/neutral cards. Reactions where no face was found are not counted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "allSessionsEmpty": "No sessions in this period",
+  "allSessionsLoadError": "Couldn't load the sessions."
 }

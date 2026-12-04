@@ -22,4 +22,7 @@ abstract final class AppConfig {
 
   /// How many recent sessions the dashboard asks for (backend default: 20).
   static const int recentSessionsLimit = 20;
+
+  /// How many sessions the All sessions screen asks for.
+  static const int allSessionsLimit = 100;
 }

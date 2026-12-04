@@ -35,7 +35,7 @@ docs: add reaction payload to the API contract
 chore(deps): update go_router
 ```
 
-The scope is the **feature folder** you changed (`home`, `session`, `face_tracking`,
+The scope is the **feature folder** you changed (`patient_dashboard`, `session`, `face_tracking`,
 ...) or one of: `core`, `l10n`, `android`, `ios`, `deps`, `ci`. Leave it out if the
 change is everywhere.
 

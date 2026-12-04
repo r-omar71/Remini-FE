@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remini/app/app.dart';
-import 'package:remini/features/home/view/home_page.dart';
+import 'package:remini/features/patient_dashboard/view/patient_dashboard_page.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -11,6 +11,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(PatientDashboardPage), findsOneWidget);
   });
 }

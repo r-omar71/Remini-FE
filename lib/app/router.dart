@@ -1,16 +1,21 @@
 import 'package:go_router/go_router.dart';
 import 'package:remini/core/orientation/screen_orientation.dart';
-import 'package:remini/features/home/view/home_page.dart';
+import 'package:remini/features/patient_dashboard/view/all_sessions_page.dart';
+import 'package:remini/features/patient_dashboard/view/patient_dashboard_page.dart';
+import 'package:remini/features/patient_dashboard/view/session_details_page.dart';
 import 'package:remini/features/session/view/run_session_page.dart';
-import 'package:remini/features/session_details/view/session_details_page.dart';
 
 /// All screens and their paths. Add new routes here.
 GoRouter createRouter() => GoRouter(
-  initialLocation: HomePage.routePath,
+  initialLocation: PatientDashboardPage.routePath,
   routes: [
     GoRoute(
-      path: HomePage.routePath,
-      builder: (context, state) => const HomePage(),
+      path: PatientDashboardPage.routePath,
+      builder: (context, state) => const PatientDashboardPage(),
+    ),
+    GoRoute(
+      path: AllSessionsPage.routePath,
+      builder: (context, state) => const AllSessionsPage(),
     ),
     GoRoute(
       path: SessionDetailsPage.routePath,
