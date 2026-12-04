@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/core/theme/app_colors.dart';
-import 'package:remini/features/home/domain/session_summary.dart';
+import 'package:remini/features/home/models/session_summary.dart';
 import 'package:remini/features/home/widgets/formatters.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 

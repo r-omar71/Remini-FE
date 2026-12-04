@@ -4,7 +4,7 @@ import 'package:remini/app/locale_cubit.dart';
 import 'package:remini/core/config/app_config.dart';
 import 'package:remini/core/layout/breakpoints.dart';
 import 'package:remini/core/theme/app_colors.dart';
-import 'package:remini/features/home/domain/caregiver.dart';
+import 'package:remini/features/home/models/caregiver.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
 /// Logo, language switch, notifications and the caregiver chip.

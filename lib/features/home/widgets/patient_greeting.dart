@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/core/layout/breakpoints.dart';
 import 'package:remini/core/theme/app_colors.dart';
-import 'package:remini/features/home/domain/patient.dart';
+import 'package:remini/features/home/models/patient.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
 /// The patient's name (as typed) and a short line about them.

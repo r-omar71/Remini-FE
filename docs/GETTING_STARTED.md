@@ -93,14 +93,15 @@ time, model version.
 
 ```
 lib/
-├── app/            app widget and routes (list of screens)
-├── core/           shared theme and settings
+├── app/            start-up, app widget, routes (list of screens), language switch
+├── core/           shared theme, settings, layout sizes, orientation lock
 ├── l10n/           English + Arabic text (all screen text goes here)
 └── features/       one folder per feature
-    └── home/             placeholder start screen (empty)
+    └── home/             patient dashboard (bloc/, models/, repository/, view/, widgets/)
 ```
 
-Each feature keeps its own logic (`cubit/`), screens (`view/`) and pieces (`widgets/`).
+Each feature keeps its own logic (`bloc/`: bloc, event, state), data (`models/`,
+`repository/`), screens (`view/`) and pieces (`widgets/`).
 New features go in a new folder (for example `features/session/`). Full detail and the
 steps for adding a screen: [ARCHITECTURE.md](ARCHITECTURE.md).
 

@@ -1,10 +1,10 @@
 import 'package:remini/core/network/api_exception.dart';
-import 'package:remini/features/home/data/patient_api.dart';
-import 'package:remini/features/home/domain/caregiver.dart';
-import 'package:remini/features/home/domain/patient.dart';
-import 'package:remini/features/home/domain/session_summary.dart';
+import 'package:remini/features/home/models/caregiver.dart';
+import 'package:remini/features/home/models/patient.dart';
+import 'package:remini/features/home/models/session_summary.dart';
+import 'package:remini/features/home/repository/patient_api.dart';
 
-/// Turns the backend's JSON into the app's models. Screens and cubits use
+/// Turns the backend's JSON into the app's models. Screens and blocs use
 /// this, never [PatientApi] directly.
 class PatientRepository {
   const PatientRepository(this._api);

@@ -5,8 +5,8 @@ import 'package:remini/core/layout/breakpoints.dart';
 import 'package:remini/core/network/api_error_text.dart';
 import 'package:remini/core/theme/app_colors.dart';
 import 'package:remini/core/widgets/fade_slide_in.dart';
-import 'package:remini/features/home/cubit/home_cubit.dart';
-import 'package:remini/features/home/data/patient_repository.dart';
+import 'package:remini/features/home/bloc/home_bloc.dart';
+import 'package:remini/features/home/repository/patient_repository.dart';
 import 'package:remini/features/home/widgets/dashboard_header.dart';
 import 'package:remini/features/home/widgets/patient_greeting.dart';
 import 'package:remini/features/home/widgets/recent_sessions_card.dart';
@@ -25,7 +25,8 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => HomeCubit(context.read<PatientRepository>())..load(),
+      create: (context) =>
+          HomeBloc(context.read<PatientRepository>())..add(const HomeStarted()),
       child: const HomeView(),
     );
   }
@@ -38,7 +39,7 @@ class HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: BlocBuilder<HomeCubit, HomeState>(
+        child: BlocBuilder<HomeBloc, HomeState>(
           builder: (context, state) => switch (state.status) {
             HomeStatus.loading when state.patient == null => const Center(
               child: CircularProgressIndicator(),
@@ -67,7 +68,7 @@ class _Dashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<HomeCubit>();
+    final bloc = context.read<HomeBloc>();
     final patient = state.patient!;
 
     return LayoutBuilder(
@@ -78,7 +79,7 @@ class _Dashboard extends StatelessWidget {
         final chart = TrendChartCard(
           sessions: state.trendSessions(DateTime.now()),
           range: state.range,
-          onRangeChanged: cubit.selectRange,
+          onRangeChanged: (range) => bloc.add(HomeRangeChanged(range)),
           size: size,
         );
         final start = StartSessionCard(
@@ -115,7 +116,13 @@ class _Dashboard extends StatelessWidget {
         };
 
         return RefreshIndicator(
-          onRefresh: cubit.load,
+          onRefresh: () {
+            bloc.add(const HomeRefreshed());
+            // Keeps the spinner until the new data (or an error) arrives.
+            return bloc.stream.firstWhere(
+              (s) => s.status != HomeStatus.loading,
+            );
+          },
           color: AppColors.primary,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -205,7 +212,8 @@ class _ErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             FilledButton(
-              onPressed: context.read<HomeCubit>().load,
+              onPressed: () =>
+                  context.read<HomeBloc>().add(const HomeStarted()),
               child: Text(l10n.homeRetry),
             ),
           ],

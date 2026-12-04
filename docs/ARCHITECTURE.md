@@ -47,9 +47,9 @@ lib/
 ├── l10n/                     app_en.arb, app_ar.arb (+ generated/, git-ignored)
 └── features/
     ├── home/                 patient dashboard (start screen)
-    │   ├── domain/           Patient, SessionSummary, ReactionLabel, TrendRange
-    │   ├── data/             PatientApi (swap point), MockPatientApi, PatientRepository
-    │   ├── cubit/            HomeCubit + HomeState
+    │   ├── bloc/             HomeBloc, HomeEvent, HomeState
+    │   ├── models/           Patient, SessionSummary, ReactionLabel, TrendRange
+    │   ├── repository/       PatientRepository, PatientApi (swap point), MockPatientApi
     │   ├── view/             HomePage
     │   └── widgets/          header, start card, trend chart, recent sessions
     ├── session/              run-session screen (placeholder, locked to landscape)
@@ -72,24 +72,24 @@ A feature folder uses only the layers it needs:
 
 ```
 features/<name>/
-├── domain/     plain models and pure functions, no Flutter, no plugins (unit tested)
-├── data/       talks to the outside world: camera, plugins, the API, storage
-├── cubit/      state (or bloc/ when events get complex)
+├── bloc/       <name>_bloc.dart, <name>_event.dart, <name>_state.dart
+├── models/     plain models and pure functions, no Flutter, no plugins (unit tested)
+├── repository/ talks to the outside world: camera, plugins, the API, storage
 ├── view/       the page(s), one route each
 └── widgets/    pieces used by the pages
 ```
 
 ## Rules of thumb
 
-- **Dependencies point inwards.** `view` → `cubit` → `data` → `domain`. `domain` imports
-  nothing from the other layers.
+- **Dependencies point inwards.** `view` → `bloc` → `repository` → `models`. `models`
+  imports nothing from the other layers.
 - **Features don't import each other's internals.** If two features need the same thing,
   it moves to `core/`, or one feature exposes a small public class (like `FaceTracker`)
   that the other uses. A new feature (for example `session/`) **reuses**
   `face_tracking/` instead of opening the camera again.
-- **State in cubits, not widgets.** Widgets read state with `BlocBuilder` /
-  `context.select` and call cubit methods. Screens only display state.
-- **Depend on interfaces for hardware and network.** A cubit takes an abstract class
+- **State in blocs, not widgets.** Widgets read state with `BlocBuilder` /
+  `context.select` and add events to the bloc. Screens only display state.
+- **Depend on interfaces for hardware and network.** A bloc takes an abstract class
   (`FaceTracker`, later `SessionRepository`) in its constructor, so tests pass in a fake
   with no camera and no server.
 - **Imports:** always `package:remini/...`. Material comes from
@@ -106,15 +106,15 @@ features/<name>/
 ## Adding a screen
 
 1. Create `lib/features/<name>/` with `view/<name>_page.dart` (with a `routePath`) and,
-   if it has state, a cubit.
+   if it has state, a bloc (bloc, event and state files).
 2. Add a `GoRoute` in `lib/app/router.dart`.
 3. Add strings to both `.arb` files.
-4. Add tests under `test/features/<name>/` (cubit tests with `bloc_test`, page tests with
+4. Add tests under `test/features/<name>/` (bloc tests with `bloc_test`, page tests with
    `tester.pumpApp` from `test/helpers/`).
 
 ## Mock data until the backend is ready
 
-`features/home/data/mock_patient_api.dart` returns JSON shaped like the backend
+`features/home/repository/mock_patient_api.dart` returns JSON shaped like the backend
 (snake_case, UUID ids, UTC ISO dates, durations in seconds, a count per reaction label,
 errors as `{"error": {"code", "message"}}`), and `PatientRepository` parses it with the
 same code the real API will use. When the endpoints exist, add an `HttpPatientApi` that
@@ -145,6 +145,6 @@ flutter run --dart-define=API_URL=http://192.168.1.20:8000
 ## Until face tracking arrives
 
 The camera module is built separately and plugged in later. Screens shouldn't wait for
-it: a screen that needs a reaction gets it from its cubit, and the cubit can use made-up
-reactions for now. When `face_tracking/` and the emotion reader arrive, only the cubit's
+it: a screen that needs a reaction gets it from its bloc, and the bloc can use made-up
+reactions for now. When `face_tracking/` and the emotion reader arrive, only the bloc's
 source of reactions changes, not the screen.

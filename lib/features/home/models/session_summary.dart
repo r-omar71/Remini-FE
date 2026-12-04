@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:remini/features/home/domain/reaction_label.dart';
+import 'package:remini/features/home/models/reaction_label.dart';
 
 /// Whether a session ran to the end. Codes match `sessions.status`.
 enum SessionStatus {

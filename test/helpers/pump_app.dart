@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:remini/features/home/data/mock_patient_api.dart';
-import 'package:remini/features/home/data/patient_repository.dart';
+import 'package:remini/features/home/repository/mock_patient_api.dart';
+import 'package:remini/features/home/repository/patient_repository.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
 /// Repository over the mock API with no pretend delay, for fast tests.

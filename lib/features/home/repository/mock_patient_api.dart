@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:remini/core/config/app_config.dart';
 import 'package:remini/core/network/api_exception.dart';
-import 'package:remini/features/home/data/patient_api.dart';
+import 'package:remini/features/home/repository/patient_api.dart';
 
 /// Made-up backend for Sprint 1, until the real endpoints exist.
 ///

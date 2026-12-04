@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:remini/features/home/domain/session_summary.dart';
+import 'package:remini/features/home/models/session_summary.dart';
 
 void main() {
   group('SessionSummary', () {

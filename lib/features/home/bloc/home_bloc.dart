@@ -4,26 +4,33 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remini/core/config/app_config.dart';
 import 'package:remini/core/network/api_exception.dart';
-import 'package:remini/features/home/data/patient_repository.dart';
-import 'package:remini/features/home/domain/caregiver.dart';
-import 'package:remini/features/home/domain/patient.dart';
-import 'package:remini/features/home/domain/session_summary.dart';
-import 'package:remini/features/home/domain/trend_range.dart';
+import 'package:remini/features/home/models/caregiver.dart';
+import 'package:remini/features/home/models/patient.dart';
+import 'package:remini/features/home/models/session_summary.dart';
+import 'package:remini/features/home/models/trend_range.dart';
+import 'package:remini/features/home/repository/patient_repository.dart';
 
+part 'home_event.dart';
 part 'home_state.dart';
 
 /// State of the patient dashboard: who the patient is, their recent
 /// sessions, and the period shown on the trend chart.
-class HomeCubit extends Cubit<HomeState> {
-  HomeCubit(this._repository, {this.patientId = AppConfig.testPatientId})
-    : super(const HomeState());
+class HomeBloc extends Bloc<HomeEvent, HomeState> {
+  HomeBloc(this._repository, {this.patientId = AppConfig.testPatientId})
+    : super(const HomeState()) {
+    on<HomeStarted>(_onLoad);
+    on<HomeRefreshed>(_onLoad);
+    on<HomeRangeChanged>(
+      (event, emit) => emit(state.copyWith(range: event.range)),
+    );
+  }
 
   final PatientRepository _repository;
 
   /// Sprint 1: always the seeded test patient.
   final String patientId;
 
-  Future<void> load() async {
+  Future<void> _onLoad(HomeEvent event, Emitter<HomeState> emit) async {
     emit(state.copyWith(status: HomeStatus.loading));
     try {
       final (patient, caregiver, memoryBankSize, sessions) = await (
@@ -50,8 +57,6 @@ class HomeCubit extends Cubit<HomeState> {
       emit(_failure(e.code));
     }
   }
-
-  void selectRange(TrendRange range) => emit(state.copyWith(range: range));
 
   HomeState _failure(String code) =>
       state.copyWith(status: HomeStatus.failure, errorCode: code);

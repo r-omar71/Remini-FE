@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/core/layout/breakpoints.dart';
 import 'package:remini/core/theme/app_colors.dart';
-import 'package:remini/features/home/domain/session_summary.dart';
+import 'package:remini/features/home/models/session_summary.dart';
 import 'package:remini/features/home/widgets/formatters.dart';
 import 'package:remini/features/home/widgets/reaction_ring.dart';
 import 'package:remini/features/home/widgets/reaction_stack_bar.dart';

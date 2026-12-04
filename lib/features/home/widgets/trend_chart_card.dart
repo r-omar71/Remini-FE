@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/core/layout/breakpoints.dart';
 import 'package:remini/core/theme/app_colors.dart';
-import 'package:remini/features/home/domain/session_summary.dart';
-import 'package:remini/features/home/domain/trend_range.dart';
+import 'package:remini/features/home/models/session_summary.dart';
+import 'package:remini/features/home/models/trend_range.dart';
 import 'package:remini/features/home/widgets/trend_chart.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
