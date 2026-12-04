@@ -35,3 +35,4 @@ flutter:
 
   assets:
     - assets/models/ # exported .tflite models go here
+    - assets/images/ # logo and other app images

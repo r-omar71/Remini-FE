@@ -41,12 +41,19 @@ Feature-first. Each feature owns its own data, logic and screens:
 ```
 lib/
 ├── main.dart                 entry point
-├── app/                      MaterialApp, router, app-wide setup
-├── core/                     shared by all features: theme, config, (later) API client
+├── app/                      bootstrap (start-up), MaterialApp, router, language switch
+├── core/                     shared by all features: theme, config, layout breakpoints,
+│                             orientation lock, API error shape, small shared widgets
 ├── l10n/                     app_en.arb, app_ar.arb (+ generated/, git-ignored)
 └── features/
-    └── home/                 placeholder start screen (empty on purpose)
-        └── view/
+    ├── home/                 patient dashboard (start screen)
+    │   ├── domain/           Patient, SessionSummary, ReactionLabel, TrendRange
+    │   ├── data/             PatientApi (swap point), MockPatientApi, PatientRepository
+    │   ├── cubit/            HomeCubit + HomeState
+    │   ├── view/             HomePage
+    │   └── widgets/          header, start card, trend chart, recent sessions
+    ├── session/              run-session screen (placeholder, locked to landscape)
+    └── session_details/      session details (placeholder)
 test/                         mirrors lib/; helpers/ has shared test tools
 assets/models/                exported .tflite models
 ```
@@ -104,6 +111,20 @@ features/<name>/
 3. Add strings to both `.arb` files.
 4. Add tests under `test/features/<name>/` (cubit tests with `bloc_test`, page tests with
    `tester.pumpApp` from `test/helpers/`).
+
+## Mock data until the backend is ready
+
+`features/home/data/mock_patient_api.dart` returns JSON shaped like the backend
+(snake_case, UUID ids, UTC ISO dates, durations in seconds, a count per reaction label,
+errors as `{"error": {"code", "message"}}`), and `PatientRepository` parses it with the
+same code the real API will use. When the endpoints exist, add an `HttpPatientApi` that
+implements `PatientApi` and use it in `lib/app/bootstrap.dart`. Nothing else changes.
+
+## Screen orientation
+
+Every screen turns freely (portrait and landscape). Only the run-session screen is locked
+to landscape: its route wraps the page in `LandscapeOnly`
+(`core/orientation/screen_orientation.dart`).
 
 ## Settings
 

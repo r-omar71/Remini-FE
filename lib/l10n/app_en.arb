@@ -3,5 +3,108 @@
   "appTitle": "Remini",
   "@appTitle": {
     "description": "App name shown in the task switcher and app bar."
-  }
+  },
+  "homeWelcomeBack": "Welcome back",
+  "@homeWelcomeBack": {
+    "description": "First part of the line under the patient's name."
+  },
+  "homeAge": "Age {age}",
+  "@homeAge": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMemoryBank": "{count, plural, =0{No photos in the memory bank yet} =1{1 photo in the memory bank} other{{count} photos in the memory bank}}",
+  "@homeMemoryBank": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLanguageTooltip": "العربية",
+  "@homeLanguageTooltip": {
+    "description": "Globe button tooltip: names the language it switches TO, written in that language."
+  },
+  "homeNotificationsTooltip": "Notifications",
+  "homeCaregiverRole": "Caregiver",
+  "@homeCaregiverRole": {
+    "description": "Role label on the header chip."
+  },
+  "homeComingSoon": "Coming soon",
+  "homeStartTitle": "Ready for a session?",
+  "homeStartBody": "Photos are shown one by one while the tablet reads reactions.",
+  "homeStartButton": "Start session",
+  "homeChartTitle": "How the patient is doing",
+  "homeChartRange": "{days, plural, other{Last {days} days}}",
+  "@homeChartRange": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeChartEmpty": "No sessions in this period yet",
+  "homeChartTooltipPositive": "{percent}% positive",
+  "@homeChartTooltipPositive": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeChartSemantics": "Trend chart. Latest session: {percent}% positive.",
+  "@homeChartSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homePhotos": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@homePhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRecentSessions": "Recent sessions",
+  "homeShowAll": "Show all",
+  "homeNoSessions": "No sessions yet. Start the first one when you're ready.",
+  "homeDurationMinutes": "{minutes} min",
+  "@homeDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReactionSummary": "{positive} positive · {neutral} neutral",
+  "@homeReactionSummary": {
+    "placeholders": {
+      "positive": {
+        "type": "int"
+      },
+      "neutral": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEndedEarly": "Ended early",
+  "homeLoadError": "Couldn't load the dashboard.",
+  "homeRetry": "Try again",
+  "reactionPositive": "Positive",
+  "reactionNeutral": "Neutral",
+  "reactionNegative": "Negative",
+  "reactionUnknown": "No face found",
+  "errorPatientNotFound": "This patient could not be found.",
+  "errorNetwork": "No connection to the server. Check the internet and try again.",
+  "errorUnknown": "Something went wrong. Please try again.",
+  "sessionDetailsTitle": "Session details",
+  "sessionDetailsPlaceholder": "Session details are coming in the next step.",
+  "runSessionTitle": "Session",
+  "runSessionPlaceholder": "The session screen is built next. This screen always stays in landscape."
 }
