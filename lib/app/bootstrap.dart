@@ -25,7 +25,9 @@ Future<void> bootstrap() async {
 
   // Swap point for the camera. Until the camera and face tracking are
   // connected (ARP-96, ARP-84), a fake camera passes the checks and reads
-  // made-up reactions. Then add a real `CameraService` and use it here.
+  // made-up reactions. Then add a `CameraService` that wraps the face
+  // tracking module's `FaceTracker` (MediaPipe) and use it here; the
+  // contract it must keep is documented in camera_service.dart.
   final CameraService camera = FakeCameraService();
 
   runApp(

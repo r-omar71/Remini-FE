@@ -17,6 +17,7 @@ class CameraMiniCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final face = state.camera.faceDetected;
+    final failed = state.cameraFailure != null;
     return Container(
       width: 230,
       height: 172,
@@ -51,15 +52,19 @@ class CameraMiniCard extends StatelessWidget {
             top: 10,
             start: 10,
             child: StatusChip(
-              label: l10n.cameraLive,
-              dotColor: AppColors.alert,
+              label: failed ? l10n.sessionCameraOff : l10n.cameraLive,
+              dotColor: failed ? AppColors.faintText : AppColors.alert,
             ),
           ),
           PositionedDirectional(
             bottom: 10,
             start: 10,
             child: StatusChip(
-              label: face ? l10n.sessionFaceDetected : l10n.sessionNoFace,
+              label: failed
+                  ? l10n.sessionCameraProblem
+                  : face
+                  ? l10n.sessionFaceDetected
+                  : l10n.sessionNoFace,
               dotColor: face ? AppColors.primary : AppColors.peach,
               background: AppColors.lilac,
               textColor: AppColors.primary,
@@ -171,7 +176,8 @@ class PhotoInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final photo = state.currentPhoto;
-    final cameraOn = state.phase == RunSessionPhase.running;
+    final cameraOn =
+        state.phase == RunSessionPhase.running && state.cameraFailure == null;
     return Container(
       width: 250,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),

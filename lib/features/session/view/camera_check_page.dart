@@ -101,7 +101,13 @@ class CameraCheckView extends StatelessWidget {
                     constraints: const BoxConstraints(maxWidth: 800),
                     child: AspectRatio(
                       aspectRatio: 4 / 3,
-                      child: CameraPreviewBox(reading: state.reading),
+                      child: CameraPreviewBox(
+                        reading: state.reading,
+                        failure: state.failure,
+                        onRetry: () => context.read<CameraCheckBloc>().add(
+                          const CameraCheckRetried(),
+                        ),
+                      ),
                     ),
                   ),
                 ),

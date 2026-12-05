@@ -36,25 +36,72 @@ class RunSessionPage extends StatelessWidget {
   }
 }
 
-class RunSessionView extends StatelessWidget {
+class RunSessionView extends StatefulWidget {
   const RunSessionView({super.key});
+
+  @override
+  State<RunSessionView> createState() => _RunSessionViewState();
+}
+
+class _RunSessionViewState extends State<RunSessionView> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // The app going to the background pauses the session: the clock
+    // shouldn't run with nobody watching, and the system takes the camera
+    // away anyway.
+    _lifecycle = AppLifecycleListener(
+      onHide: () =>
+          context.read<RunSessionBloc>().add(const RunSessionPausePressed()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   void _leave(BuildContext context) =>
       context.canPop() ? context.pop() : context.go('/');
+
+  /// Done on the summary, or back, once the session has finished. Leaving
+  /// before the session is saved would lose it, so this asks first.
+  Future<void> _leaveFinished(BuildContext context) async {
+    final state = context.read<RunSessionBloc>().state;
+    if (state.saveStatus == SaveStatus.saved) {
+      _leave(context);
+      return;
+    }
+    if (state.saveStatus != SaveStatus.failed) return; // Still saving.
+    final l10n = AppLocalizations.of(context);
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.sessionLeaveUnsavedTitle),
+        content: Text(l10n.sessionLeaveUnsavedBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.sessionLeaveUnsavedStay),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.sessionLeaveUnsavedLeave),
+          ),
+        ],
+      ),
+    );
+    if ((leave ?? false) && context.mounted) _leave(context);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<RunSessionBloc>();
     final state = context.watch<RunSessionBloc>().state;
-
-    final canLeave = switch (state.phase) {
-      RunSessionPhase.loading ||
-      RunSessionPhase.noPhotos ||
-      RunSessionPhase.failure ||
-      RunSessionPhase.finished => true,
-      _ => false,
-    };
 
     final Widget body = switch (state.phase) {
       RunSessionPhase.loading => const Center(
@@ -91,14 +138,25 @@ class RunSessionView extends StatelessWidget {
           ),
         ),
       ),
-      _ => _Session(state: state, onLeave: () => _leave(context)),
+      _ => _Session(
+        state: state,
+        onLeave: state.saveStatus == SaveStatus.saving
+            ? null
+            : () => _leaveFinished(context),
+      ),
     };
 
     return PopScope(
-      canPop: canLeave,
-      // The system back gesture asks before ending, like the stop button.
+      canPop: state.canLeave,
+      // The system back gesture asks before ending, like the stop button,
+      // and before leaving a session that isn't saved.
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) bloc.add(const RunSessionEndPressed());
+        if (didPop) return;
+        if (state.phase == RunSessionPhase.finished) {
+          _leaveFinished(context);
+        } else {
+          bloc.add(const RunSessionEndPressed());
+        }
       },
       child: Scaffold(backgroundColor: AppColors.sessionBackground, body: body),
     );
@@ -109,7 +167,9 @@ class _Session extends StatelessWidget {
   const _Session({required this.state, required this.onLeave});
 
   final RunSessionState state;
-  final VoidCallback onLeave;
+
+  /// `null` while the session is saving.
+  final VoidCallback? onLeave;
 
   @override
   Widget build(BuildContext context) {

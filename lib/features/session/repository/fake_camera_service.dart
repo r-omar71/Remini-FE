@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:material_ui/material_ui.dart';
 import 'package:remini/features/patient_dashboard/models/reaction_label.dart';
 import 'package:remini/features/session/models/camera_reading.dart';
 import 'package:remini/features/session/repository/camera_service.dart';
@@ -15,6 +16,7 @@ class FakeCameraService implements CameraService {
   FakeCameraService({
     this.checkStep = const Duration(milliseconds: 900),
     this.reactionEvery = const Duration(seconds: 6),
+    this.failOnStart,
     Random? random,
   }) : _random = random ?? Random(7);
 
@@ -22,6 +24,11 @@ class FakeCameraService implements CameraService {
   /// sitting in the oval.
   final Duration checkStep;
   final Duration reactionEvery;
+
+  /// When set, [start] throws this failure, like a real camera whose
+  /// permission was denied. Can be changed between calls to test a retry.
+  CameraFailure? failOnStart;
+
   final Random _random;
 
   final _readings = StreamController<CameraReading>.broadcast();
@@ -30,6 +37,9 @@ class FakeCameraService implements CameraService {
   Timer? _reactionTimer;
   var _passed = 0;
   final _users = <Object>{};
+
+  /// Whether the camera is on, for tests.
+  bool get isOn => _checkTimer != null;
 
   @override
   String get modelVersion => 'fake-v1';
@@ -42,6 +52,8 @@ class FakeCameraService implements CameraService {
 
   @override
   Future<void> start(Object user) async {
+    final failure = failOnStart;
+    if (failure != null) throw CameraServiceException(failure, 'fake');
     _users.add(user);
     if (_checkTimer != null) return; // Already on for someone else.
     _passed = 0;
@@ -69,6 +81,28 @@ class FakeCameraService implements CameraService {
     _checkTimer = null;
     _reactionTimer = null;
   }
+
+  /// Makes the camera stop by itself, as when the face engine fails.
+  void simulateFailure([CameraFailure failure = CameraFailure.unknown]) {
+    _users.clear();
+    _checkTimer?.cancel();
+    _reactionTimer?.cancel();
+    _checkTimer = null;
+    _reactionTimer = null;
+    _readings.addError(CameraServiceException(failure, 'fake'));
+  }
+
+  /// A dark stand-in for the camera picture.
+  @override
+  Widget buildPreview(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: RadialGradient(
+        center: Alignment(0, -0.2),
+        radius: 0.9,
+        colors: [Color(0xFF4A3F5C), Color(0xFF2A2236)],
+      ),
+    ),
+  );
 
   void _emitReading() => _readings.add(
     CameraReading(faceDetected: _passed > 0, faceInPosition: _passed > 1),

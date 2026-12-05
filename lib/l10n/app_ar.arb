@@ -61,6 +61,9 @@
   "cameraHintFaceGood": "الوجه في المكان الصحيح",
   "cameraLive": "مباشر",
   "cameraLookingForFace": "جارٍ البحث عن وجه…",
+  "cameraErrorPermission": "الوصول إلى الكاميرا متوقف. اسمح لتطبيق Remi باستخدام الكاميرا من الإعدادات، ثم حاول مرة أخرى.",
+  "cameraErrorNoCamera": "لا توجد كاميرا أمامية في هذا الجهاز يمكن لتطبيق Remi استخدامها.",
+  "cameraErrorGeneric": "تعذّر فتح الكاميرا.",
   "sessionPhotoOf": "الصورة {current} من {total}",
   "sessionCameraOn": "الكاميرا تعمل",
   "sessionCameraOff": "الكاميرا متوقفة",
@@ -86,5 +89,10 @@
   "sessionSaving": "جارٍ حفظ الجلسة…",
   "sessionSaveError": "تعذّر حفظ الجلسة.",
   "sessionLoadError": "تعذّر تحميل الصور.",
+  "sessionCameraProblem": "قراءة التفاعل متوقفة",
+  "sessionLeaveUnsavedTitle": "المغادرة دون حفظ؟",
+  "sessionLeaveUnsavedBody": "لم تُحفظ هذه الجلسة بعد. إذا غادرت الآن فستفقدها.",
+  "sessionLeaveUnsavedStay": "البقاء",
+  "sessionLeaveUnsavedLeave": "مغادرة",
   "sessionNoPhotos": "لا توجد صور معتمدة للجلسة بعد."
 }

@@ -51,6 +51,7 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
       (event, emit) => _finish(emit, SessionStatus.endedEarly),
     );
     on<RunSessionSaveRetried>((event, emit) => _save(emit));
+    on<_CameraFailed>(_onCameraFailed);
   }
 
   final SessionRepository _sessions;
@@ -63,6 +64,18 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
   final _subscriptions = <StreamSubscription<Object?>>[];
   StreamSubscription<void>? _ticker;
 
+  /// Camera starts and stops run one after another, in this queue, so a
+  /// quick pause and resume can't leave the camera in the wrong state.
+  Future<void> _cameraQueue = Future<void>.value();
+  bool _holdsCamera = false;
+
+  /// Set at the start of [close], before the bloc counts as closed, so work
+  /// that finishes late (loading, a camera start) knows to stop.
+  bool _closing = false;
+
+  /// Where "keep going" on the End session card returns to.
+  RunSessionPhase _phaseBeforeEnd = RunSessionPhase.running;
+
   static Stream<void> _everySecond() =>
       Stream<void>.periodic(const Duration(seconds: 1));
 
@@ -70,14 +83,23 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
     RunSessionStarted event,
     Emitter<RunSessionState> emit,
   ) async {
-    emit(state.copyWith(phase: RunSessionPhase.loading));
+    emit(
+      state.copyWith(phase: RunSessionPhase.loading, clearCameraFailure: true),
+    );
+    // Take the camera now, while the camera check still holds it, so it
+    // stays on through the hand-over instead of going off while loading.
+    // Not awaited: the photos load while the camera opens.
+    unawaited(_syncCamera());
     try {
       final (patient, photos) = await (
         _patients.getPatient(_patientId),
         _sessions.getSessionPhotos(_patientId),
       ).wait;
+      // The caregiver may have left while it loaded.
+      if (_closing) return;
       if (photos.isEmpty) {
         emit(state.copyWith(phase: RunSessionPhase.noPhotos));
+        await _syncCamera();
         return;
       }
       final now = _clock();
@@ -96,13 +118,18 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
           ],
         ),
       );
-      _ticker = _ticks().listen((_) => add(const RunSessionTicked()));
-      await _startCamera();
-    } on ParallelWaitError<
-      (Object?, Object?),
-      (AsyncError?, AsyncError?)
-    > catch (e) {
-      final error = e.errors.$1?.error ?? e.errors.$2?.error;
+      unawaited(_ticker?.cancel());
+      _ticker = _ticks().listen((_) {
+        if (!isClosed) add(const RunSessionTicked());
+      });
+      await _syncCamera();
+    } on Object catch (e) {
+      if (_closing) return;
+      final error = switch (e) {
+        ParallelWaitError<Object?, (AsyncError?, AsyncError?)>(:final errors) =>
+          errors.$1?.error ?? errors.$2?.error,
+        _ => e,
+      };
       emit(
         state.copyWith(
           phase: RunSessionPhase.failure,
@@ -111,6 +138,7 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
               : ApiException.unknownCode,
         ),
       );
+      await _syncCamera();
     }
   }
 
@@ -173,19 +201,30 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
   ) async {
     if (state.phase != RunSessionPhase.running) return;
     emit(state.copyWith(phase: RunSessionPhase.paused));
-    await _stopCamera();
+    await _syncCamera();
   }
 
   Future<void> _onResumePressed(
     RunSessionResumePressed event,
     Emitter<RunSessionState> emit,
   ) async {
-    if (state.phase != RunSessionPhase.paused &&
-        state.phase != RunSessionPhase.confirmingEnd) {
-      return;
+    final RunSessionPhase next;
+    switch (state.phase) {
+      case RunSessionPhase.paused:
+        next = RunSessionPhase.running;
+      case RunSessionPhase.confirmingEnd:
+        // Back to how it was before the card opened: paused stays paused.
+        next = _phaseBeforeEnd;
+      default:
+        return;
     }
-    emit(state.copyWith(phase: RunSessionPhase.running));
-    await _startCamera();
+    emit(
+      next == RunSessionPhase.running
+          // Resuming also retries a camera that failed earlier.
+          ? state.copyWith(phase: next, clearCameraFailure: true)
+          : state.copyWith(phase: next),
+    );
+    await _syncCamera();
   }
 
   Future<void> _onEndPressed(
@@ -196,8 +235,24 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
         state.phase != RunSessionPhase.paused) {
       return;
     }
+    _phaseBeforeEnd = state.phase;
     emit(state.copyWith(phase: RunSessionPhase.confirmingEnd));
-    await _stopCamera();
+    await _syncCamera();
+  }
+
+  /// The camera couldn't start, or stopped by itself. The session goes on
+  /// without it (no reactions are read); resuming after a pause retries.
+  Future<void> _onCameraFailed(
+    _CameraFailed event,
+    Emitter<RunSessionState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        cameraFailure: event.failure,
+        camera: const CameraReading.none(),
+      ),
+    );
+    await _syncCamera();
   }
 
   Future<void> _finish(
@@ -209,7 +264,6 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
     // shut down in the background.
     unawaited(_ticker?.cancel());
     _ticker = null;
-    unawaited(_stopCamera());
     final record = SessionRecord(
       sessionId: _sessions.newSessionId(),
       patientId: _patientId,
@@ -222,6 +276,7 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
       modelVersion: _camera.modelVersion,
     );
     emit(state.copyWith(phase: RunSessionPhase.finished, record: record));
+    unawaited(_syncCamera());
     await _save(emit);
   }
 
@@ -244,28 +299,69 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
     }
   }
 
-  Future<void> _startCamera() async {
-    await _stopCamera();
-    _subscriptions
-      ..add(_camera.readings.listen((r) => add(RunSessionCameraChanged(r))))
-      ..add(_camera.reactions.listen((l) => add(RunSessionReactionRead(l))));
-    await _camera.start(this);
-  }
+  /// The session holds the camera while loading (for the hand-over from the
+  /// camera check) and while running, unless the camera failed.
+  bool get _wantsCamera =>
+      !_closing &&
+      state.cameraFailure == null &&
+      (state.phase == RunSessionPhase.loading ||
+          state.phase == RunSessionPhase.running);
 
-  Future<void> _stopCamera() async {
-    // Copied and cleared first: a second stop can start while this one waits.
+  /// Turns the camera on or off to match the current phase. Queued, and each
+  /// step reads the phase when it runs, so the last change always wins.
+  Future<void> _syncCamera() => _cameraQueue = _cameraQueue.then((_) async {
+    final want = _wantsCamera;
+    if (want == _holdsCamera) return;
+    if (want) {
+      _subscriptions
+        ..add(
+          _camera.readings.listen(
+            (r) => add(RunSessionCameraChanged(r)),
+            onError: (Object error) {
+              // Only a CameraServiceException means the camera stopped.
+              if (error is CameraServiceException) {
+                add(_CameraFailed(error.failure));
+              }
+            },
+          ),
+        )
+        ..add(_camera.reactions.listen((l) => add(RunSessionReactionRead(l))));
+      try {
+        await _camera.start(this);
+        _holdsCamera = true;
+      } on Object catch (error) {
+        await _cancelSubscriptions();
+        if (!_closing) {
+          add(
+            _CameraFailed(
+              error is CameraServiceException
+                  ? error.failure
+                  : CameraFailure.unknown,
+            ),
+          );
+        }
+      }
+    } else {
+      _holdsCamera = false;
+      await _cancelSubscriptions();
+      await _camera.stop(this);
+    }
+  });
+
+  Future<void> _cancelSubscriptions() async {
     final subscriptions = [..._subscriptions];
     _subscriptions.clear();
     for (final s in subscriptions) {
       await s.cancel();
     }
-    await _camera.stop(this);
   }
 
   @override
   Future<void> close() async {
+    _closing = true;
     await _ticker?.cancel();
-    await _stopCamera();
+    _ticker = null;
+    await _syncCamera();
     return super.close();
   }
 }

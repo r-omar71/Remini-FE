@@ -46,7 +46,8 @@ final class RunSessionPausePressed extends RunSessionEvent {
   const RunSessionPausePressed();
 }
 
-/// Resume after a pause, or "keep going" on the End session card.
+/// Resume after a pause, or "keep going" on the End session card (which
+/// goes back to paused if the session was paused when the card opened).
 final class RunSessionResumePressed extends RunSessionEvent {
   const RunSessionResumePressed();
 }
@@ -64,4 +65,14 @@ final class RunSessionEndConfirmed extends RunSessionEvent {
 /// Saving failed and the caregiver tapped Try again.
 final class RunSessionSaveRetried extends RunSessionEvent {
   const RunSessionSaveRetried();
+}
+
+/// The camera couldn't start, or stopped by itself.
+final class _CameraFailed extends RunSessionEvent {
+  const _CameraFailed(this.failure);
+
+  final CameraFailure failure;
+
+  @override
+  List<Object?> get props => [failure];
 }

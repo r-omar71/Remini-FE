@@ -164,6 +164,9 @@
   "cameraHintFaceGood": "Face is in the right position",
   "cameraLive": "Live",
   "cameraLookingForFace": "Looking for a face…",
+  "cameraErrorPermission": "Camera access is off. Allow Remi to use the camera in Settings, then try again.",
+  "cameraErrorNoCamera": "This tablet has no front camera that Remi can use.",
+  "cameraErrorGeneric": "Couldn't open the camera.",
   "sessionPhotoOf": "Photo {current} of {total}",
   "@sessionPhotoOf": {
     "placeholders": {
@@ -226,5 +229,10 @@
   "sessionSaving": "Saving the session…",
   "sessionSaveError": "Couldn't save the session.",
   "sessionLoadError": "Couldn't load the photos.",
+  "sessionCameraProblem": "Reactions paused",
+  "sessionLeaveUnsavedTitle": "Leave without saving?",
+  "sessionLeaveUnsavedBody": "This session hasn't been saved. If you leave now, it will be lost.",
+  "sessionLeaveUnsavedStay": "Stay",
+  "sessionLeaveUnsavedLeave": "Leave",
   "sessionNoPhotos": "There are no approved photos for a session yet."
 }

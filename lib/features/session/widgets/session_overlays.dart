@@ -208,7 +208,9 @@ class SessionSummaryCard extends StatelessWidget {
   });
 
   final RunSessionState state;
-  final VoidCallback onDone;
+
+  /// `null` while the session is saving, so it can't be left half saved.
+  final VoidCallback? onDone;
   final VoidCallback onRetrySave;
 
   @override

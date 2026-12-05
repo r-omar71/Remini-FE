@@ -26,6 +26,7 @@ final class RunSessionState extends Equatable {
     this.photoElapsed = Duration.zero,
     this.plannedDuration = AppConfig.sessionDuration,
     this.camera = const CameraReading.none(),
+    this.cameraFailure,
     this.controlsVisible = true,
     this.startTime,
     this.record,
@@ -49,6 +50,10 @@ final class RunSessionState extends Equatable {
   final Duration photoElapsed;
   final Duration plannedDuration;
   final CameraReading camera;
+
+  /// Set when the camera couldn't start or stopped during the session. The
+  /// photos carry on, but no reactions are read until it's back.
+  final CameraFailure? cameraFailure;
   final bool controlsVisible;
   final DateTime? startTime;
 
@@ -56,6 +61,16 @@ final class RunSessionState extends Equatable {
   final SessionRecord? record;
   final SaveStatus saveStatus;
   final String? errorCode;
+
+  /// Whether the caregiver can leave without losing anything: before the
+  /// session starts, or once it's finished and saved.
+  bool get canLeave => switch (phase) {
+    RunSessionPhase.loading ||
+    RunSessionPhase.noPhotos ||
+    RunSessionPhase.failure => true,
+    RunSessionPhase.finished => saveStatus == SaveStatus.saved,
+    _ => false,
+  };
 
   int get currentIndex => shown.isEmpty ? 0 : shown.length - 1;
 
@@ -80,6 +95,8 @@ final class RunSessionState extends Equatable {
     Duration? elapsed,
     Duration? photoElapsed,
     CameraReading? camera,
+    CameraFailure? cameraFailure,
+    bool clearCameraFailure = false,
     bool? controlsVisible,
     DateTime? startTime,
     SessionRecord? record,
@@ -94,6 +111,9 @@ final class RunSessionState extends Equatable {
     photoElapsed: photoElapsed ?? this.photoElapsed,
     plannedDuration: plannedDuration,
     camera: camera ?? this.camera,
+    cameraFailure: clearCameraFailure
+        ? null
+        : cameraFailure ?? this.cameraFailure,
     controlsVisible: controlsVisible ?? this.controlsVisible,
     startTime: startTime ?? this.startTime,
     record: record ?? this.record,
@@ -111,6 +131,7 @@ final class RunSessionState extends Equatable {
     photoElapsed,
     plannedDuration,
     camera,
+    cameraFailure,
     controlsVisible,
     startTime,
     record,

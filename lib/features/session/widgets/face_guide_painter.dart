@@ -4,6 +4,27 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/core/theme/app_colors.dart';
 
+/// Where the face should sit in the camera picture. Shared by the painter
+/// and by the camera service's "face in position" check, so what the
+/// caregiver sees and what the check decides always agree.
+abstract final class FaceGuide {
+  /// The oval inside a camera picture of [size] (Figma 1c/1d: a 300 x 380
+  /// oval in an 800 x 600 picture).
+  ///
+  /// For the check, pass the preview box size in the same units as the face
+  /// points once they're mapped from camera pixels onto the preview (for
+  /// example, `FaceGuide.ovalIn(const Size(4, 3))` with points scaled to a
+  /// 4 x 3 box).
+  static Rect ovalIn(Size size) {
+    final ovalHeight = size.height * 0.633;
+    return Rect.fromCenter(
+      center: Offset(size.width / 2, size.height * 0.45),
+      width: ovalHeight * 0.79,
+      height: ovalHeight,
+    );
+  }
+}
+
 /// The oval the face should sit in, plus face-tracking dots once a face is
 /// found.
 ///
@@ -32,13 +53,7 @@ class FaceGuidePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Figma 1c/1d: a 300 x 380 oval in an 800 x 600 camera picture.
-    final ovalHeight = size.height * 0.633;
-    final oval = Rect.fromCenter(
-      center: Offset(size.width / 2, size.height * 0.45),
-      width: ovalHeight * 0.79,
-      height: ovalHeight,
-    );
+    final oval = FaceGuide.ovalIn(size);
     final color = inPosition
         ? AppColors.lavender.withValues(alpha: 0.9)
         : AppColors.peach.withValues(alpha: 0.85);

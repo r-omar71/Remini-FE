@@ -1,6 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/core/theme/app_colors.dart';
 import 'package:remini/features/session/models/camera_reading.dart';
+import 'package:remini/features/session/repository/camera_service.dart';
 import 'package:remini/features/session/widgets/face_guide_painter.dart';
 import 'package:remini/features/session/widgets/session_buttons.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
@@ -8,16 +10,70 @@ import 'package:remini/l10n/generated/app_localizations.dart';
 /// The front camera picture with the face oval (Figma 1c and 1d): Live chip
 /// and face position at the top, a hint at the bottom.
 ///
-/// Until the camera is connected this shows a dark stand-in; the real camera
-/// preview goes in [_CameraPicture].
+/// The picture itself comes from the `CameraService`: a dark stand-in from
+/// the fake camera today, the live preview once the real camera is in.
 class CameraPreviewBox extends StatelessWidget {
-  const CameraPreviewBox({required this.reading, super.key});
+  const CameraPreviewBox({
+    required this.reading,
+    this.failure,
+    this.onRetry,
+    super.key,
+  });
 
   final CameraReading reading;
+
+  /// When set, the camera isn't working: shows why, with Try again.
+  final CameraFailure? failure;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final failure = this.failure;
+    if (failure != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: ColoredBox(
+          color: const Color(0xFF2A2236),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(40),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.videocam_off_outlined,
+                    size: 44,
+                    color: Colors.white.withValues(alpha: 0.7),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    switch (failure) {
+                      CameraFailure.permissionDenied =>
+                        l10n.cameraErrorPermission,
+                      CameraFailure.noCamera => l10n.cameraErrorNoCamera,
+                      CameraFailure.unknown => l10n.cameraErrorGeneric,
+                    },
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                  ),
+                  if (failure != CameraFailure.noCamera) ...[
+                    const SizedBox(height: 16),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.lavender,
+                      ),
+                      onPressed: onRetry,
+                      child: Text(l10n.dashboardRetry),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final good = reading.faceInPosition;
     final accent = good ? AppColors.lavender : AppColors.peach;
 
@@ -26,7 +82,7 @@ class CameraPreviewBox extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const _CameraPicture(),
+          context.read<CameraService>().buildPreview(context),
           // The face glides into the oval when it gets there.
           TweenAnimationBuilder<Offset>(
             tween: Tween(end: good ? Offset.zero : const Offset(0.14, 0.1)),
@@ -177,25 +233,6 @@ class _HintChip extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Stand-in for the camera picture. Replace with the camera preview widget
-/// when the camera is connected.
-class _CameraPicture extends StatelessWidget {
-  const _CameraPicture();
-
-  @override
-  Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(0, -0.2),
-          radius: 0.9,
-          colors: [Color(0xFF4A3F5C), Color(0xFF2A2236)],
-        ),
       ),
     );
   }
