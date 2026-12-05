@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appTitle": "ريميني",
+  "appTitle": "Remi",
   "dashboardAge": "العمر {age}",
   "dashboardMemoryBank": "{count, plural, =0{لا توجد صور في بنك الذكريات بعد} =1{صورة واحدة في بنك الذكريات} =2{صورتان في بنك الذكريات} few{{count} صور في بنك الذكريات} many{{count} صورة في بنك الذكريات} other{{count} صورة في بنك الذكريات}}",
   "dashboardLanguageTooltip": "English",
