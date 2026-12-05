@@ -35,3 +35,19 @@ flutter:
 
   assets:
     - assets/models/ # exported .tflite models go here
+    - assets/images/ # logo and other app images
+
+  # Thmanyah Sans covers both Arabic and English.
+  fonts:
+    - family: ThmanyahSans
+      fonts:
+        - asset: assets/fonts/ThmanyahSans/thmanyahsans-Light.otf
+          weight: 300
+        - asset: assets/fonts/ThmanyahSans/thmanyahsans-Regular.otf
+          weight: 400
+        - asset: assets/fonts/ThmanyahSans/thmanyahsans-Medium.otf
+          weight: 500
+        - asset: assets/fonts/ThmanyahSans/thmanyahsans-Bold.otf
+          weight: 700
+        - asset: assets/fonts/ThmanyahSans/thmanyahsans-Black.otf
+          weight: 900

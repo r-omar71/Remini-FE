@@ -15,7 +15,7 @@ Make one branch per Trello card, named `type/card-id-short-description`:
 | `fix/` | bug fix | `fix/fe-10-mirrored-landmarks` |
 | `chore/` | setup, configs, dependencies | `chore/ci-cache` |
 | `docs/` | documentation only | `docs/api-contract-reactions` |
-| `test/` | tests only | `test/fe-12-session-cubit` |
+| `test/` | tests only | `test/fe-12-session-bloc` |
 | `exp/` | experiments you may throw away | `exp/gpu-delegate` |
 
 ```bash
@@ -35,7 +35,7 @@ docs: add reaction payload to the API contract
 chore(deps): update go_router
 ```
 
-The scope is the **feature folder** you changed (`home`, `session`, `face_tracking`,
+The scope is the **feature folder** you changed (`patient_dashboard`, `session`, `face_tracking`,
 ...) or one of: `core`, `l10n`, `android`, `ios`, `deps`, `ci`. Leave it out if the
 change is everywhere.
 
@@ -67,7 +67,7 @@ CI runs the same checks, so running them locally saves you a round trip.
 
 ## 5. Code style
 
-- Feature-first folders, Cubit/BLoC for state. The full rules and how to add a screen are
+- Feature-first folders, BLoC (bloc, event, state) for state. The full rules and how to add a screen are
   in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Write names in English. Screen text goes in the translation files (`lib/l10n/`),
   never hard-coded, so Arabic works too.

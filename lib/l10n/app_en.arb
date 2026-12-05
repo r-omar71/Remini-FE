@@ -3,5 +3,159 @@
   "appTitle": "Remini",
   "@appTitle": {
     "description": "App name shown in the task switcher and app bar."
-  }
+  },
+  "dashboardAge": "Age {age}",
+  "@dashboardAge": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardMemoryBank": "{count, plural, =0{No photos in the memory bank yet} =1{1 photo in the memory bank} other{{count} photos in the memory bank}}",
+  "@dashboardMemoryBank": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardLanguageTooltip": "العربية",
+  "@dashboardLanguageTooltip": {
+    "description": "Globe button tooltip: names the language it switches TO, written in that language."
+  },
+  "dashboardNotificationsTooltip": "Notifications",
+  "dashboardCaregiverRole": "Caregiver",
+  "@dashboardCaregiverRole": {
+    "description": "Role label on the header chip."
+  },
+  "dashboardComingSoon": "Coming soon",
+  "dashboardStartTitle": "Ready for a session?",
+  "dashboardStartBody": "Photos are shown one by one while the tablet reads reactions.",
+  "dashboardStartButton": "Start session",
+  "dashboardUseTabletTitle": "Sessions run on the tablet",
+  "@dashboardUseTabletTitle": {
+    "description": "Shown when Start session is tapped on a phone."
+  },
+  "dashboardUseTabletBody": "A session needs the tablet's camera and larger screen. Please start it from the tablet.",
+  "dashboardUseTabletOk": "OK",
+  "dashboardChartTitle": "How the patient is doing",
+  "dashboardChartRange": "{days, plural, other{Last {days} days}}",
+  "@dashboardChartRange": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardChartEmpty": "No sessions in this period yet",
+  "dashboardChartTooltipPositive": "{percent}% positive",
+  "@dashboardChartTooltipPositive": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardChartSemantics": "Trend chart. Latest session: {percent}% positive.",
+  "@dashboardChartSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardPhotos": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@dashboardPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardRecentSessions": "Recent sessions",
+  "dashboardShowAll": "Show all",
+  "dashboardNoSessions": "No sessions yet. Start the first one when you're ready.",
+  "dashboardDurationMinutes": "{minutes} min",
+  "@dashboardDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardReactionSummary": "{positive} positive · {neutral} neutral",
+  "@dashboardReactionSummary": {
+    "placeholders": {
+      "positive": {
+        "type": "int"
+      },
+      "neutral": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardEndedEarly": "Ended early",
+  "dashboardLoadError": "Couldn't load the dashboard.",
+  "dashboardRetry": "Try again",
+  "reactionPositive": "Positive",
+  "reactionNeutral": "Neutral",
+  "reactionNegative": "Negative",
+  "reactionUnknown": "No face found",
+  "errorPatientNotFound": "This patient could not be found.",
+  "errorNetwork": "No connection to the server. Check the internet and try again.",
+  "errorUnknown": "Something went wrong. Please try again.",
+  "runSessionTitle": "Session",
+  "runSessionPlaceholder": "The session screen is built next. This screen always stays in landscape.",
+  "allSessionsTitle": "All sessions",
+  "allSessionsCount": "{count, plural, =0{No sessions} =1{1 session} other{{count} sessions}}",
+  "@allSessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allSessionsAllTime": "All time",
+  "allSessionsDone": "Sessions done",
+  "allSessionsTotalTime": "Total session time",
+  "allSessionsMinutesUnit": "min",
+  "allSessionsPositive": "Positive reactions",
+  "allSessionsNeutral": "Neutral reactions",
+  "allSessionsReactionCount": "{count} of {total} photo reactions",
+  "@allSessionsReactionCount": {
+    "description": "Under the % on the positive/neutral cards. Reactions where no face was found are not counted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "allSessionsEmpty": "No sessions in this period",
+  "allSessionsLoadError": "Couldn't load the sessions.",
+  "sessionDetailsDuration": "Duration",
+  "sessionDetailsMemoriesShown": "Memories shown",
+  "sessionDetailsListTitle": "Reaction to each memory",
+  "sessionDetailsListSubtitle": "In the order shown",
+  "sessionDetailsMemoryCount": "{count, plural, =1{1 memory} other{{count} memories}}",
+  "@sessionDetailsMemoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionDetailsShownFor": "Shown for {seconds} s",
+  "@sessionDetailsShownFor": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionDetailsLoadError": "Couldn't load this session.",
+  "errorSessionNotFound": "This session could not be found."
 }

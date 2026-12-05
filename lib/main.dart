@@ -1,7 +1,3 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:remini/app/app.dart';
+import 'package:remini/app/bootstrap.dart';
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ReminiApp());
-}
+Future<void> main() => bootstrap();

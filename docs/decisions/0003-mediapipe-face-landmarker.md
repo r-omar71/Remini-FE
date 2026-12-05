@@ -30,7 +30,7 @@ Per face it gives 478 points (both irises included), **52 expression values**
 and the head's 3D pose. MediaPipe tracks the face from frame to frame and smooths it.
 
 The engine sits behind the app's own `FaceTracker` interface and `FaceObservation` type,
-so nothing outside `face_tracking/data/` knows which engine runs. ML Kit stays for now
+so nothing outside `face_tracking/repository/` knows which engine runs. ML Kit stays for now
 as a comparison on the debug screen and can be removed later.
 
 ## Options considered
