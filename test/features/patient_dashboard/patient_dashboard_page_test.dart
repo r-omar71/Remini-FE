@@ -4,6 +4,8 @@ import 'package:remini/features/patient_dashboard/view/patient_dashboard_page.da
 import 'package:remini/features/patient_dashboard/widgets/dashboard_header.dart';
 import 'package:remini/features/patient_dashboard/widgets/trend_chart.dart';
 
+import 'package:remini/features/session/view/run_session_page.dart';
+
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -94,6 +96,24 @@ void main() {
         find.descendant(of: chart, matching: find.textContaining('% positive')),
         findsNothing,
       );
+    });
+
+    testWidgets('on a phone, Start session only shows a use-the-tablet note', (
+      tester,
+    ) async {
+      await setSize(tester, const Size(390, 844));
+      await tester.pumpApp(const PatientDashboardPage());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Start session'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sessions run on the tablet'), findsOneWidget);
+      expect(find.byType(RunSessionPage), findsNothing);
+
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sessions run on the tablet'), findsNothing);
     });
 
     testWidgets('keeps the header in place while the page scrolls', (

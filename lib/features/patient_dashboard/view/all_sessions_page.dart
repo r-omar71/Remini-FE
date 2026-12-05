@@ -136,6 +136,24 @@ class _AllSessions extends StatelessWidget {
                     ),
                 ],
               );
+        // On landscape tablets the period menu sits in the header; elsewhere
+        // it sits right above the list it filters.
+        final periodMenu = PeriodMenu<SessionsFilter>(
+          value: state.filter,
+          options: SessionsFilter.values,
+          labelOf: (option) => switch (option.days) {
+            null => l10n.allSessionsAllTime,
+            final days => l10n.dashboardChartRange(days),
+          },
+          onChanged: (filter) => context.read<AllSessionsBloc>().add(
+            AllSessionsFilterChanged(filter),
+          ),
+        );
+        final filter = Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: periodMenu,
+        );
+
         final listCard = Card(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
@@ -195,6 +213,7 @@ class _AllSessions extends StatelessWidget {
                   ),
                   SizedBox(height: gap),
                 ],
+                step(3, filter),
                 SizedBox(height: gap),
                 step(3, listCard),
               ],
@@ -216,7 +235,16 @@ class _AllSessions extends StatelessWidget {
                       top: size.isPhone ? 16 : 28,
                       bottom: size.isPhone ? 16 : 20,
                     ),
-                    child: step(0, _Header(state: state, size: size)),
+                    child: step(
+                      0,
+                      _Header(
+                        state: state,
+                        size: size,
+                        filter: size == ScreenSize.tabletLandscape
+                            ? periodMenu
+                            : null,
+                      ),
+                    ),
                   ),
                   Expanded(child: body),
                 ],
@@ -230,10 +258,13 @@ class _AllSessions extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.state, required this.size});
+  const _Header({required this.state, required this.size, this.filter});
 
   final AllSessionsState state;
   final ScreenSize size;
+
+  /// The period menu, shown at the end of the header on landscape tablets.
+  final Widget? filter;
 
   @override
   Widget build(BuildContext context) {
@@ -245,19 +276,7 @@ class _Header extends StatelessWidget {
       // jumble the order of an Arabic line (and the other way round).
       isolateTyped(state.patient!.name),
       l10n.allSessionsCount(count),
-      l10n.allSessionsNewestFirst,
     ].join(' · ');
-
-    final filter = PeriodMenu<SessionsFilter>(
-      value: state.filter,
-      options: SessionsFilter.values,
-      labelOf: (option) => switch (option.days) {
-        null => l10n.allSessionsAllTime,
-        final days => l10n.dashboardChartRange(days),
-      },
-      onChanged: (filter) =>
-          context.read<AllSessionsBloc>().add(AllSessionsFilterChanged(filter)),
-    );
 
     final titleBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,8 +308,10 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(width: 16),
         Expanded(child: titleBlock),
-        const SizedBox(width: 12),
-        Padding(padding: const EdgeInsets.only(top: 6), child: filter),
+        if (filter case final filter?) ...[
+          const SizedBox(width: 12),
+          Padding(padding: const EdgeInsets.only(top: 6), child: filter),
+        ],
       ],
     );
   }

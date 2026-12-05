@@ -8,15 +8,21 @@ import 'package:remini/l10n/generated/app_localizations.dart';
 ///
 /// Tall next to the chart on landscape tablets, wide with the button at the
 /// end on portrait tablets, and stacked on phones.
+///
+/// Sessions run only on a tablet (UC-13 A7). With [tabletOnly] set (on a
+/// phone) the button is greyed out, and tapping it shows a gentle note to use
+/// the tablet instead of starting a session.
 class StartSessionCard extends StatelessWidget {
   const StartSessionCard({
     required this.size,
     required this.onStart,
+    this.tabletOnly = false,
     super.key,
   });
 
   final ScreenSize size;
   final VoidCallback onStart;
+  final bool tabletOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +51,9 @@ class StartSessionCard extends StatelessWidget {
     );
     final button = _StartButton(
       label: l10n.dashboardStartButton,
-      onTap: onStart,
+      onTap: tabletOnly ? () => showUseTabletNote(context) : onStart,
       compact: size.isPhone,
+      locked: tabletOnly,
     );
 
     final Widget content = switch (size) {
@@ -116,15 +123,84 @@ class StartSessionCard extends StatelessWidget {
   }
 }
 
+/// Soft note shown when Start session is tapped on a phone.
+Future<void> showUseTabletNote(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  final theme = Theme.of(context);
+  return showDialog<void>(
+    context: context,
+    builder: (context) => Dialog(
+      backgroundColor: AppColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(AppTheme.cardRadius)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 340),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 26, 24, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.positiveBackground,
+                  shape: BoxShape.circle,
+                ),
+                child: SizedBox.square(
+                  dimension: 56,
+                  child: Icon(
+                    Icons.tablet_mac_rounded,
+                    color: AppColors.primary,
+                    size: 28,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.dashboardUseTabletTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.dashboardUseTabletBody,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.mutedText,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.dashboardUseTabletOk),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _StartButton extends StatefulWidget {
   const _StartButton({
     required this.label,
     required this.onTap,
     required this.compact,
+    required this.locked,
   });
 
   final String label;
   final VoidCallback onTap;
+
+  /// Greyed out: sessions can't start on this device.
+  final bool locked;
 
   /// Smaller on phones, still a full 48 px touch target.
   final bool compact;
@@ -140,8 +216,12 @@ class _StartButtonState extends State<_StartButton> {
 
   @override
   Widget build(BuildContext context) {
+    final locked = widget.locked;
     return Semantics(
       button: true,
+      hint: locked
+          ? AppLocalizations.of(context).dashboardUseTabletTitle
+          : null,
       child: GestureDetector(
         onTapDown: (_) => _setPressed(true),
         onTapCancel: () => _setPressed(false),
@@ -156,9 +236,12 @@ class _StartButtonState extends State<_StartButton> {
               start: widget.compact ? 18 : 22,
               end: widget.compact ? 9 : 12,
             ),
-            decoration: const ShapeDecoration(
-              color: AppColors.cream,
-              shape: StadiumBorder(),
+            decoration: ShapeDecoration(
+              // Grey and see-through when locked, so it reads as unavailable.
+              color: locked
+                  ? Colors.white.withValues(alpha: 0.22)
+                  : AppColors.cream,
+              shape: const StadiumBorder(),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -166,22 +249,28 @@ class _StartButtonState extends State<_StartButton> {
                 Text(
                   widget.label,
                   style: TextStyle(
-                    color: AppColors.ink,
+                    color: locked
+                        ? Colors.white.withValues(alpha: 0.6)
+                        : AppColors.ink,
                     fontSize: widget.compact ? 15 : 16,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 SizedBox(width: widget.compact ? 10 : 12),
                 DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
+                  decoration: BoxDecoration(
+                    color: locked
+                        ? Colors.white.withValues(alpha: 0.25)
+                        : AppColors.primary,
                     shape: BoxShape.circle,
                   ),
                   child: SizedBox.square(
                     dimension: widget.compact ? 28 : 30,
-                    child: const Icon(
+                    child: Icon(
                       Icons.play_arrow_rounded,
-                      color: Colors.white,
+                      color: locked
+                          ? Colors.white.withValues(alpha: 0.75)
+                          : Colors.white,
                       size: 18,
                     ),
                   ),

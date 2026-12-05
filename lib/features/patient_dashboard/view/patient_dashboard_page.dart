@@ -95,6 +95,9 @@ class _Dashboard extends StatelessWidget {
         final start = StartSessionCard(
           size: size,
           onStart: () => context.push(RunSessionPage.routePath),
+          // Sessions are tablet-only. A phone is told by its shorter side, so
+          // it stays locked when turned sideways too.
+          tabletOnly: MediaQuery.sizeOf(context).shortestSide < 600,
         );
 
         // Cards come in one after another.

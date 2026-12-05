@@ -149,18 +149,35 @@ class _SessionDetails extends StatelessWidget {
                 ],
               );
 
-        final listHeader = Row(
+        // "Reaction to each memory" with the count on the same line, and
+        // "In the order shown" in grey under it.
+        final listHeader = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                l10n.sessionDetailsListTitle,
-                style: theme.textTheme.titleMedium?.copyWith(fontSize: 16),
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.sessionDetailsListTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(fontSize: 16),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  l10n.sessionDetailsMemoryCount(details.memories.length),
+                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
+            const SizedBox(height: 2),
             Text(
-              l10n.sessionDetailsMemoryCount(details.memories.length),
-              style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
+              l10n.sessionDetailsListSubtitle,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 13,
+                color: AppColors.mutedText,
+              ),
             ),
           ],
         );

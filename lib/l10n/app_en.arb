@@ -33,6 +33,12 @@
   "dashboardStartTitle": "Ready for a session?",
   "dashboardStartBody": "Photos are shown one by one while the tablet reads reactions.",
   "dashboardStartButton": "Start session",
+  "dashboardUseTabletTitle": "Sessions run on the tablet",
+  "@dashboardUseTabletTitle": {
+    "description": "Shown when Start session is tapped on a phone."
+  },
+  "dashboardUseTabletBody": "A session needs the tablet's camera and larger screen. Please start it from the tablet.",
+  "dashboardUseTabletOk": "OK",
   "dashboardChartTitle": "How the patient is doing",
   "dashboardChartRange": "{days, plural, other{Last {days} days}}",
   "@dashboardChartRange": {
@@ -110,7 +116,6 @@
       }
     }
   },
-  "allSessionsNewestFirst": "newest first",
   "allSessionsAllTime": "All time",
   "allSessionsDone": "Sessions done",
   "allSessionsTotalTime": "Total session time",
@@ -133,7 +138,8 @@
   "allSessionsLoadError": "Couldn't load the sessions.",
   "sessionDetailsDuration": "Duration",
   "sessionDetailsMemoriesShown": "Memories shown",
-  "sessionDetailsListTitle": "Reaction to each memory, in the order shown",
+  "sessionDetailsListTitle": "Reaction to each memory",
+  "sessionDetailsListSubtitle": "In the order shown",
   "sessionDetailsMemoryCount": "{count, plural, =1{1 memory} other{{count} memories}}",
   "@sessionDetailsMemoryCount": {
     "placeholders": {
