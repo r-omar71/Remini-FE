@@ -28,15 +28,16 @@ No phone? Use the Android emulator. Steps are in [docs/GETTING_STARTED.md](docs/
 The repo's set up and **empty on purpose**: the app runs and shows a blank screen, in
 English or Arabic. Everything else is yours to build.
 
-**Start on the front end now. Don't wait for the camera.** I'm finishing face detection
-separately and will plug it in later. Until then:
+**The camera is in.** Face tracking (MediaPipe) lives in `lib/features/face_tracking/`,
+and screens reach it only through `CameraService`
+(`lib/features/session/repository/camera_service.dart`):
 
-- Build the screens (caregiver screens, the session flow with the memory photos) without
-  the camera.
-- If a screen needs a reaction from the camera, use made-up data for now
-  (e.g. `positive`, 0.8). The labels are in [docs/API_CONTRACT.md](docs/API_CONTRACT.md).
-- Don't add a camera package or open the camera yourself. The face tracking module will
-  give you that.
+- Don't open the camera yourself or use the `camera` package in a screen. Ask
+  `CameraService` (see how the camera check and the session do it).
+- Reactions aren't read yet (the smile rule / emotion model comes later). Until then the
+  real camera sends none.
+- On an emulator, or to get made-up reactions, use the pretend camera:
+  `flutter run --dart-define=FAKE_CAMERA=true`.
 
 ## Rules
 

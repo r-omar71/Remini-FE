@@ -24,6 +24,10 @@ dependencies:
 
   # Backend calls (wrapped by lib/core/network/api_client.dart; import only there)
   http: ^1.6.0
+  # Camera and on-device face tracking: Google's official MediaPipe Face
+  # Landmarker (478 points, 52 expression values, head pose).
+  camera: ^0.12.0
+  mediapipe_vision: ^0.5.0
 
 dev_dependencies:
   flutter_test:
@@ -41,6 +45,7 @@ flutter:
   assets:
     - assets/models/ # exported .tflite models go here
     - assets/images/ # logo and other app images
+    - assets/mediapipe/ # written by `dart run mediapipe_core:bundle_models`
 
   # Thmanyah Sans covers both Arabic and English.
   fonts:
@@ -78,3 +83,11 @@ flutter_native_splash:
     icon_background_color: "#5B3E96"
     image: assets/branding/splash_android12.png
   fullscreen: false
+
+# Which MediaPipe tasks and models to bundle into the app. After changing the
+# models list, run `dart run mediapipe_core:bundle_models` again.
+hooks:
+  user_defines:
+    mediapipe_vision:
+      tasks: [face_landmarker]
+      models: [face_landmarker]

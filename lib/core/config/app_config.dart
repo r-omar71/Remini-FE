@@ -37,6 +37,11 @@ abstract final class AppConfig {
     defaultValue: 'a1b2c3d4-0000-0000-0000-000000000001',
   );
 
+  /// Use the pretend camera instead of the real one, e.g. on an emulator
+  /// with no usable front camera:
+  /// `flutter run --dart-define=FAKE_CAMERA=true`.
+  static const bool fakeCamera = bool.fromEnvironment('FAKE_CAMERA');
+
   /// How many recent sessions the dashboard asks for (backend default: 20).
   static const int recentSessionsLimit = 20;
 
