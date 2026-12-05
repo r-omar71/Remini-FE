@@ -38,6 +38,10 @@ class MockPatientApi implements PatientApi {
 
   final DateTime Function() _clock;
 
+  /// Sessions saved with [saveSession] while the app runs (kept in memory
+  /// only), so a finished session shows up on the dashboard right away.
+  final _saved = <String, Map<String, Object?>>{};
+
   @override
   Future<Object?> getPatient(String patientId) async {
     await Future<void>.delayed(latency);
@@ -71,13 +75,24 @@ class MockPatientApi implements PatientApi {
   Future<Object?> getSessions(String patientId, {int limit = 20}) async {
     await Future<void>.delayed(latency);
     _checkPatient(patientId);
-    final items = _sessionItems(_clock().toUtc());
+    final items =
+        [
+          ..._saved.values.map(_summaryOfSaved),
+          ..._sessionItems(_clock().toUtc()),
+        ]..sort(
+          (a, b) => (b['start_time']! as String).compareTo(
+            a['start_time']! as String,
+          ),
+        );
     return jsonDecode(jsonEncode(items.take(limit).toList()));
   }
 
   @override
   Future<Object?> getSession(String sessionId) async {
     await Future<void>.delayed(latency);
+    if (_saved[sessionId] case final saved?) {
+      return jsonDecode(jsonEncode(_detailsOfSaved(saved)));
+    }
     final sessions = _sessionItems(_clock().toUtc());
     final index = sessions.indexWhere((s) => s['session_id'] == sessionId);
     if (index < 0) {
@@ -180,6 +195,83 @@ class MockPatientApi implements PatientApi {
           };
         }(),
     ];
+  }
+
+  @override
+  Future<void> saveSession(Map<String, Object?> body) async {
+    await Future<void>.delayed(latency);
+    _checkPatient(body['patient_id']! as String);
+    // Same id twice saves once (UC-13 A6).
+    _saved[body['session_id']! as String] =
+        jsonDecode(jsonEncode(body)) as Map<String, Object?>;
+  }
+
+  /// Counts one saved photo's (or a whole session's) reactions per label.
+  static Map<String, int> _counts(Iterable<Object?> reactions) {
+    final counts = {
+      for (final label in ['positive', 'neutral', 'negative', 'unknown'])
+        '${label}_count': 0,
+    };
+    for (final r in reactions.cast<Map<String, Object?>>()) {
+      final key = '${r['emotion_type']}_count';
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return counts;
+  }
+
+  static List<Map<String, Object?>> _shown(Map<String, Object?> saved) =>
+      (saved['shown_memories']! as List<Object?>).cast<Map<String, Object?>>();
+
+  /// A saved `POST /sessions` body as a `GET /patients/{id}/sessions` item.
+  static Map<String, Object?> _summaryOfSaved(Map<String, Object?> saved) {
+    final shown = _shown(saved);
+    return {
+      'session_id': saved['session_id'],
+      'start_time': saved['start_time'],
+      'actual_duration': saved['actual_duration'],
+      'status': saved['status'],
+      'photos_shown': shown.length,
+      ..._counts(shown.expand((m) => m['reactions']! as List<Object?>)),
+    };
+  }
+
+  /// A saved `POST /sessions` body as `GET /sessions/{id}` returns it.
+  Map<String, Object?> _detailsOfSaved(Map<String, Object?> saved) {
+    final summary = _summaryOfSaved(saved);
+    final pos = summary['positive_count']! as int;
+    final read =
+        pos +
+        (summary['neutral_count']! as int) +
+        (summary['negative_count']! as int);
+    return {
+      ...summary,
+      'patient_id': saved['patient_id'],
+      'end_time': saved['end_time'],
+      'planned_duration': saved['planned_duration'],
+      'percent_positive': read == 0 ? 0 : (pos * 100 / read).round(),
+      'memories': [
+        for (final m in _shown(saved))
+          () {
+            final i = _memoryIndex(m['memory_id']! as String);
+            return {
+              'memory_id': m['memory_id'],
+              'description': i == null ? '' : _descriptions[i],
+              'image_url':
+                  '${AppConfig.apiUrl}/media/memory_${(i ?? 0) + 1}.jpg',
+              'display_order': m['display_order'],
+              'shown_at': m['shown_at'],
+              ..._counts(m['reactions']! as List<Object?>),
+            };
+          }(),
+      ],
+    };
+  }
+
+  static int? _memoryIndex(String memoryId) {
+    for (var i = 0; i < _descriptions.length; i++) {
+      if (_uuid(0x100 + i) == memoryId) return i;
+    }
+    return null;
   }
 
   @override

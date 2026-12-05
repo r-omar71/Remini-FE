@@ -28,6 +28,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   bloc_test: ^10.0.0
   mocktail: ^1.0.4
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 flutter:
   uses-material-design: true
@@ -51,3 +53,25 @@ flutter:
           weight: 700
         - asset: assets/fonts/ThmanyahSans/thmanyahsans-Black.otf
           weight: 900
+
+# App icon and launch screen, from the Figma "Logo" and "Splash screen"
+# frames. After changing anything in assets/branding/, run:
+#   dart run flutter_launcher_icons
+#   dart run flutter_native_splash:create
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/branding/icon.png
+  adaptive_icon_background: "#5B3E96"
+  adaptive_icon_foreground: assets/branding/icon_foreground.png
+  remove_alpha_ios: true
+  min_sdk_android: 21
+
+flutter_native_splash:
+  color: "#5B3E96"
+  image: assets/branding/splash.png
+  android_12:
+    color: "#5B3E96"
+    icon_background_color: "#5B3E96"
+    image: assets/branding/splash_android12.png
+  fullscreen: false

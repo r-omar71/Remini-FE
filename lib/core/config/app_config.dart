@@ -25,4 +25,9 @@ abstract final class AppConfig {
 
   /// How many sessions the All sessions screen asks for.
   static const int allSessionsLimit = 100;
+
+  /// How long a session runs. The photos share this time equally and the
+  /// session ends by itself when it is up. Comes from the patient's settings
+  /// once they exist (FR-18, Sprint 2).
+  static const Duration sessionDuration = Duration(minutes: 15);
 }

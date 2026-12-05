@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Remini",
+  "appTitle": "Remi",
   "@appTitle": {
     "description": "App name shown in the task switcher and app bar."
   },
@@ -105,8 +105,6 @@
   "errorPatientNotFound": "This patient could not be found.",
   "errorNetwork": "No connection to the server. Check the internet and try again.",
   "errorUnknown": "Something went wrong. Please try again.",
-  "runSessionTitle": "Session",
-  "runSessionPlaceholder": "The session screen is built next. This screen always stays in landscape.",
   "allSessionsTitle": "All sessions",
   "allSessionsCount": "{count, plural, =0{No sessions} =1{1 session} other{{count} sessions}}",
   "@allSessionsCount": {
@@ -157,5 +155,84 @@
     }
   },
   "sessionDetailsLoadError": "Couldn't load this session.",
-  "errorSessionNotFound": "This session could not be found."
+  "errorSessionNotFound": "This session could not be found.",
+  "cameraCheckTitle": "Camera check",
+  "cameraCheckSubtitle": "Place the tablet at eye level and bring the patient's face into the oval.",
+  "cameraFacePositionAdjust": "Face position: adjust",
+  "cameraFacePositionGood": "Face position: good",
+  "cameraHintMoveFace": "Move the face into the oval",
+  "cameraHintFaceGood": "Face is in the right position",
+  "cameraLive": "Live",
+  "cameraLookingForFace": "Looking for a face…",
+  "cameraErrorPermission": "Camera access is off. Allow Remi to use the camera in Settings, then try again.",
+  "cameraErrorNoCamera": "This tablet has no front camera that Remi can use.",
+  "cameraErrorGeneric": "Couldn't open the camera.",
+  "sessionPhotoOf": "Photo {current} of {total}",
+  "@sessionPhotoOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCameraOn": "Camera on",
+  "sessionCameraOff": "Camera off",
+  "sessionFaceDetected": "Face detected",
+  "sessionNoFace": "No face in view",
+  "sessionTimeOf": "of {total}",
+  "@sessionTimeOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionTapToHide": "Tap anywhere on the photo to hide the controls",
+  "sessionPause": "Pause",
+  "sessionResume": "Resume",
+  "sessionEnd": "End session",
+  "sessionPausedTitle": "Session paused",
+  "sessionTapToResume": "Tap to resume",
+  "sessionEndTitle": "End this session?",
+  "sessionEndSubtitle": "{shown} of {total} photos shown · {time}",
+  "@sessionEndSubtitle": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEndNote": "Reactions so far will be saved.",
+  "sessionCompleteTitle": "Session complete",
+  "sessionEndedTitle": "Session ended",
+  "sessionSummaryPhotos": "Photos shown",
+  "sessionSummaryTime": "Time taken",
+  "sessionSummaryPositive": "Positive",
+  "sessionMinutes": "{minutes} min",
+  "@sessionMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionDone": "Done",
+  "sessionSaving": "Saving the session…",
+  "sessionSaveError": "Couldn't save the session.",
+  "sessionLoadError": "Couldn't load the photos.",
+  "sessionCameraProblem": "Reactions paused",
+  "sessionLeaveUnsavedTitle": "Leave without saving?",
+  "sessionLeaveUnsavedBody": "This session hasn't been saved. If you leave now, it will be lost.",
+  "sessionLeaveUnsavedStay": "Stay",
+  "sessionLeaveUnsavedLeave": "Leave",
+  "sessionNoPhotos": "There are no approved photos for a session yet."
 }
