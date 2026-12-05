@@ -20,6 +20,10 @@ abstract interface class PatientApi {
   /// order, and its reaction (card BE-06).
   Future<Object?> getSession(String sessionId);
 
+  /// `POST /sessions`: saves one finished session with the photos shown and
+  /// their reactions (card BE-04). [body] is the contract's JSON body.
+  Future<void> saveSession(Map<String, Object?> body);
+
   /// `GET /me`: the signed-in caregiver (Sprint 2, once accounts exist).
   Future<Object?> getCurrentUser();
 }

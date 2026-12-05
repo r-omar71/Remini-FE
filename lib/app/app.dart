@@ -5,12 +5,22 @@ import 'package:remini/app/locale_cubit.dart';
 import 'package:remini/app/router.dart';
 import 'package:remini/core/theme/app_theme.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_repository.dart';
+import 'package:remini/features/session/repository/camera_service.dart';
+import 'package:remini/features/session/repository/session_repository.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
 class ReminiApp extends StatefulWidget {
-  const ReminiApp({required this.patientRepository, this.locale, super.key});
+  const ReminiApp({
+    required this.patientRepository,
+    required this.sessionRepository,
+    required this.cameraService,
+    this.locale,
+    super.key,
+  });
 
   final PatientRepository patientRepository;
+  final SessionRepository sessionRepository;
+  final CameraService cameraService;
 
   /// Starting language; `null` follows the device.
   final Locale? locale;
@@ -31,8 +41,12 @@ class _ReminiAppState extends State<ReminiApp> {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider.value(
-      value: widget.patientRepository,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider.value(value: widget.patientRepository),
+        RepositoryProvider.value(value: widget.sessionRepository),
+        RepositoryProvider.value(value: widget.cameraService),
+      ],
       child: BlocProvider(
         create: (_) => LocaleCubit(initial: widget.locale),
         child: BlocBuilder<LocaleCubit, Locale?>(

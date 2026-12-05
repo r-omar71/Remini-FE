@@ -20,7 +20,11 @@ class PatientDashboardBloc
   PatientDashboardBloc(
     this._repository, {
     this.patientId = AppConfig.testPatientId,
+    Stream<Object?>? sessionsChanged,
   }) : super(const PatientDashboardState()) {
+    _sessionsChanged = sessionsChanged?.listen(
+      (_) => add(const PatientDashboardRefreshed()),
+    );
     on<PatientDashboardStarted>(_onLoad);
     on<PatientDashboardRefreshed>(_onLoad);
     on<PatientDashboardRangeChanged>(
@@ -29,6 +33,9 @@ class PatientDashboardBloc
   }
 
   final PatientRepository _repository;
+
+  /// Reloads when a new session is saved (e.g. after a run session).
+  StreamSubscription<Object?>? _sessionsChanged;
 
   /// Sprint 1: always the seeded test patient.
   final String patientId;
@@ -76,5 +83,11 @@ class PatientDashboardBloc
       if (error case AsyncError(error: final ApiException api)) return api.code;
     }
     return ApiException.unknownCode;
+  }
+
+  @override
+  Future<void> close() async {
+    await _sessionsChanged?.cancel();
+    return super.close();
   }
 }

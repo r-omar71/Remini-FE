@@ -4,6 +4,9 @@ import 'package:remini/core/orientation/screen_orientation.dart';
 import 'package:remini/features/patient_dashboard/repository/mock_patient_api.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_api.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_repository.dart';
+import 'package:remini/features/session/repository/camera_service.dart';
+import 'package:remini/features/session/repository/fake_camera_service.dart';
+import 'package:remini/features/session/repository/session_repository.dart';
 
 /// Everything that must happen before the first frame: Flutter bindings,
 /// allowed orientations, and the data sources the screens use.
@@ -20,5 +23,16 @@ Future<void> bootstrap() async {
   // use it here; nothing else changes.
   final PatientApi api = MockPatientApi();
 
-  runApp(ReminiApp(patientRepository: PatientRepository(api)));
+  // Swap point for the camera. Until the camera and face tracking are
+  // connected (ARP-96, ARP-84), a fake camera passes the checks and reads
+  // made-up reactions. Then add a real `CameraService` and use it here.
+  final CameraService camera = FakeCameraService();
+
+  runApp(
+    ReminiApp(
+      patientRepository: PatientRepository(api),
+      sessionRepository: SessionRepository(api),
+      cameraService: camera,
+    ),
+  );
 }
