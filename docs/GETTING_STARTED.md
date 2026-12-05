@@ -11,11 +11,10 @@ this way, and what you need to do to start working. About 10 minutes to read.
 - This repo is set up and **empty on purpose**: the app runs and shows a blank start
   screen in English or Arabic. It has automatic checks on every pull request, and team
   rules for branches and reviews.
-- **Start building the front end now; don't wait for the camera.** Face detection
-  (MediaPipe, 478 face points, 52 expression values) is being finished on the iPad
-  separately, and Shumokh will plug it in later as `lib/features/face_tracking/`.
-  Until then, build screens without the camera, use made-up reactions (e.g. `positive`,
-  0.8) where a screen needs one, and don't add a camera package yourself.
+- **Face tracking is plugged in** as `lib/features/face_tracking/` (MediaPipe, 478 face
+  points, 52 expression values). Screens use it only through `CameraService`, never the
+  `camera` package directly. Reactions aren't read yet; for made-up ones, or on an
+  emulator, run with `--dart-define=FAKE_CAMERA=true`.
 
 ## Do I only need to clone it?
 

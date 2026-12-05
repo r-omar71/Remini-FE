@@ -132,6 +132,7 @@ Build-time settings are passed with `--dart-define` and read in
 
 ```bash
 flutter run --dart-define=API_URL=http://192.168.1.20:8000
+flutter run --dart-define=FAKE_CAMERA=true   # pretend camera, e.g. on an emulator
 ```
 
 ## Privacy rules (summary)
@@ -141,9 +142,17 @@ flutter run --dart-define=API_URL=http://192.168.1.20:8000
 - Memory photos: private storage, short-lived links.
 - Development and Sprint 1 use test accounts and stock photos only, no real patient data.
 
-## Until face tracking arrives
+## Camera and face tracking
 
-The camera module is built separately and plugged in later. Screens shouldn't wait for
-it: a screen that needs a reaction gets it from its bloc, and the bloc can use made-up
-reactions for now. When `face_tracking/` and the emotion reader arrive, only the bloc's
-source of reactions changes, not the screen.
+`face_tracking/` (copied from the face tracking prototype) opens the camera and runs
+MediaPipe Face Landmarker. Screens never use it directly: they talk to `CameraService`
+(`features/session/repository/camera_service.dart`), which has two versions:
+
+- `FaceTrackingCameraService`: the real one. Wraps `FaceTracker`, works out "face in the
+  oval" with `FaceFraming` (the same oval the screen draws, `FaceGuide.ovalIn`) and
+  supplies the live preview.
+- `FakeCameraService`: pretend camera for tests and emulators (`FAKE_CAMERA=true`).
+
+Reactions aren't read yet. When the smile rule / emotion model (ARP-84) is ready, it
+reads each face's expression values inside `FaceTrackingCameraService` and adds labels
+to its `reactions` stream; no screen or bloc changes.

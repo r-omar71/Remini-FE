@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/app/app.dart';
+import 'package:remini/core/config/app_config.dart';
 import 'package:remini/core/orientation/screen_orientation.dart';
+import 'package:remini/features/face_tracking/data/mediapipe_face_tracker.dart';
 import 'package:remini/features/patient_dashboard/repository/mock_patient_api.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_api.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_repository.dart';
 import 'package:remini/features/session/repository/camera_service.dart';
+import 'package:remini/features/session/repository/face_tracking_camera_service.dart';
 import 'package:remini/features/session/repository/fake_camera_service.dart';
 import 'package:remini/features/session/repository/session_repository.dart';
 
@@ -23,12 +26,13 @@ Future<void> bootstrap() async {
   // use it here; nothing else changes.
   final PatientApi api = MockPatientApi();
 
-  // Swap point for the camera. Until the camera and face tracking are
-  // connected (ARP-96, ARP-84), a fake camera passes the checks and reads
-  // made-up reactions. Then add a `CameraService` that wraps the face
-  // tracking module's `FaceTracker` (MediaPipe) and use it here; the
-  // contract it must keep is documented in camera_service.dart.
-  final CameraService camera = FakeCameraService();
+  // The camera: MediaPipe face tracking on the tablet's front camera
+  // (ARP-96). Reactions come later, with the smile rule / emotion model
+  // (ARP-84). `--dart-define=FAKE_CAMERA=true` uses the pretend camera
+  // instead, which passes the checks and reads made-up reactions.
+  final CameraService camera = AppConfig.fakeCamera
+      ? FakeCameraService()
+      : FaceTrackingCameraService(tracker: MediaPipeFaceTracker());
 
   runApp(
     ReminiApp(
