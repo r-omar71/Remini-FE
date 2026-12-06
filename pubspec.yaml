@@ -91,3 +91,10 @@ hooks:
     mediapipe_vision:
       tasks: [face_landmarker]
       models: [face_landmarker]
+
+# camera_avfoundation 0.11.0+2 switched iOS 17+ to `videoRotationAngle`, which
+# turns the front camera's picture the wrong way (upside down in landscape on
+# iPad, sideways on iPhone 17/18 Pro). Stay on the last good release until
+# flutter/flutter#196204 is fixed.
+dependency_overrides:
+  camera_avfoundation: 0.11.0+1
