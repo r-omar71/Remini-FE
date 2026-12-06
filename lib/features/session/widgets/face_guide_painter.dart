@@ -25,56 +25,32 @@ abstract final class FaceGuide {
   }
 }
 
-/// The oval the face should sit in, plus face-tracking dots once a face is
-/// found.
-///
-/// Stands in for the camera picture until the real camera is connected: the
-/// real version draws the same oval over the camera preview, with the dots
-/// from MediaPipe (ARP-96).
+/// The oval the face should sit in: solid lavender when the face is in
+/// place, dashed peach otherwise. The real face mesh is drawn by the camera
+/// service's preview underneath.
 class FaceGuidePainter extends CustomPainter {
-  const FaceGuidePainter({
-    required this.faceDetected,
-    required this.inPosition,
-    this.strokeWidth = 3,
-    this.dotRadius = 2.6,
-    this.faceShift = Offset.zero,
-  });
+  const FaceGuidePainter({required this.inPosition, this.strokeWidth = 3});
 
-  final bool faceDetected;
-
-  /// Solid lavender oval when the face is in place, dashed peach otherwise.
   final bool inPosition;
   final double strokeWidth;
-  final double dotRadius;
 
-  /// Where the face sits compared with the oval, as a fraction of the oval
-  /// size: zero when centred. The fake camera moves it into place.
-  final Offset faceShift;
+  /// The oval's colour for [inPosition].
+  static Color colorFor({required bool inPosition}) => inPosition
+      ? AppColors.lavender.withValues(alpha: 0.9)
+      : AppColors.peach.withValues(alpha: 0.85);
 
   @override
   void paint(Canvas canvas, Size size) {
     final oval = FaceGuide.ovalIn(size);
-    final color = inPosition
-        ? AppColors.lavender.withValues(alpha: 0.9)
-        : AppColors.peach.withValues(alpha: 0.85);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..color = color;
+      ..color = colorFor(inPosition: inPosition);
 
     if (inPosition) {
       canvas.drawOval(oval, stroke);
     } else {
       _dashedOval(canvas, oval, stroke);
-    }
-    if (faceDetected) {
-      _landmarks(
-        canvas,
-        oval.shift(
-          Offset(faceShift.dx * oval.width, faceShift.dy * oval.height),
-        ),
-        color,
-      );
     }
   }
 
@@ -86,6 +62,38 @@ class FaceGuidePainter extends CustomPainter {
         canvas.drawPath(metric.extractPath(d, d + 10), paint);
       }
     }
+  }
+
+  @override
+  bool shouldRepaint(FaceGuidePainter old) =>
+      old.inPosition != inPosition || old.strokeWidth != strokeWidth;
+}
+
+/// A drawn stand-in face in the oval, for the pretend camera (and the small
+/// session card until it shows the live picture). The real camera draws the
+/// tracked face instead (`FaceMeshPainter`).
+class StandInFacePainter extends CustomPainter {
+  const StandInFacePainter({
+    required this.tint,
+    this.dotRadius = 2.6,
+    this.faceShift = Offset.zero,
+  });
+
+  final Color tint;
+  final double dotRadius;
+
+  /// Where the face sits compared with the oval, as a fraction of the oval
+  /// size: zero when centred. The fake camera moves it into place.
+  final Offset faceShift;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final oval = FaceGuide.ovalIn(size);
+    _landmarks(
+      canvas,
+      oval.shift(Offset(faceShift.dx * oval.width, faceShift.dy * oval.height)),
+      tint,
+    );
   }
 
   /// A simple face mesh: jaw line, brows, eyes, nose and mouth.
@@ -150,8 +158,8 @@ class FaceGuidePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(FaceGuidePainter old) =>
-      old.faceDetected != faceDetected ||
-      old.inPosition != inPosition ||
+  bool shouldRepaint(StandInFacePainter old) =>
+      old.tint != tint ||
+      old.dotRadius != dotRadius ||
       old.faceShift != faceShift;
 }

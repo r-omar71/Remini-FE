@@ -70,6 +70,19 @@ void main() {
     expect(box.top, closeTo(1.5, 1e-9));
   });
 
+  test('mesh points on a real-size preview match the check box', () {
+    final points = FaceFraming.pointsInBox(
+      const [Offset(100, 240)],
+      frame: fakeFrame(),
+      platform: TargetPlatform.iOS,
+      previewQuarterTurns: 0,
+      box: const Size(800, 600),
+    );
+    // The same spot as in the 4 x 3 check box, scaled by 200.
+    expect(points.single.dx, closeTo(675, 1e-9));
+    expect(points.single.dy, closeTo(300, 1e-9));
+  });
+
   test('a wider picture is cropped at the sides, like the preview', () {
     final frame = FaceTrackingFrame(
       faces: const [],

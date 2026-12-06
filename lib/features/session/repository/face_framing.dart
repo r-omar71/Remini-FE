@@ -67,6 +67,25 @@ abstract final class FaceFraming {
     required FaceTrackingFrame frame,
     required TargetPlatform platform,
     required int previewQuarterTurns,
+  }) => _bounds(
+    pointsInBox(
+      points,
+      frame: frame,
+      platform: platform,
+      previewQuarterTurns: previewQuarterTurns,
+    ),
+  );
+
+  /// Where each of [points] (camera image pixels) lands on a preview of
+  /// [box] size that fills its box (`BoxFit.cover`). Used for the check
+  /// (in [FaceFraming.box] units) and to draw the face mesh on the preview
+  /// (in logical pixels), so both line up with the picture.
+  static List<Offset> pointsInBox(
+    Iterable<Offset> points, {
+    required FaceTrackingFrame frame,
+    required TargetPlatform platform,
+    required int previewQuarterTurns,
+    Size box = FaceFraming.box,
   }) {
     final turns = previewQuarterTurns % 4;
     final content = previewContentSize(
@@ -93,10 +112,9 @@ abstract final class FaceFraming {
       lensDirection: frame.lensDirection,
       platform: platform,
     );
-    final mapped = [
+    return [
       for (final p in points) _turn(mapper.mapPoint(p), drawn, turns) + crop,
     ];
-    return _bounds(mapped);
   }
 
   /// The shape of the picture as it's shown, before it's fitted to the box.

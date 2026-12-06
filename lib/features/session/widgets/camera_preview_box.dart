@@ -10,8 +10,9 @@ import 'package:remini/l10n/generated/app_localizations.dart';
 /// The front camera picture with the face oval (Figma 1c and 1d): Live chip
 /// and face position at the top, a hint at the bottom.
 ///
-/// The picture itself comes from the `CameraService`: a dark stand-in from
-/// the fake camera today, the live preview once the real camera is in.
+/// The picture itself comes from the `CameraService`: the live preview with
+/// the tracked face mesh from the real camera, a drawn stand-in from the
+/// fake one.
 class CameraPreviewBox extends StatelessWidget {
   const CameraPreviewBox({
     required this.reading,
@@ -83,19 +84,7 @@ class CameraPreviewBox extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           context.read<CameraService>().buildPreview(context),
-          // The face glides into the oval when it gets there.
-          TweenAnimationBuilder<Offset>(
-            tween: Tween(end: good ? Offset.zero : const Offset(0.14, 0.1)),
-            duration: const Duration(milliseconds: 600),
-            curve: Curves.easeInOut,
-            builder: (context, shift, _) => CustomPaint(
-              painter: FaceGuidePainter(
-                faceDetected: reading.faceDetected,
-                inPosition: good,
-                faceShift: shift,
-              ),
-            ),
-          ),
+          CustomPaint(painter: FaceGuidePainter(inPosition: good)),
           if (!reading.faceDetected)
             Center(
               child: Text(

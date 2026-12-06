@@ -12,6 +12,7 @@ import 'package:remini/features/patient_dashboard/models/reaction_label.dart';
 import 'package:remini/features/session/models/camera_reading.dart';
 import 'package:remini/features/session/repository/camera_service.dart';
 import 'package:remini/features/session/repository/face_framing.dart';
+import 'package:remini/features/session/widgets/face_mesh_painter.dart';
 
 /// The real camera: the face tracking module's [FaceTracker] (MediaPipe Face
 /// Landmarker) behind the app's [CameraService].
@@ -54,6 +55,10 @@ class FaceTrackingCameraService implements CameraService {
 
   /// How the preview has to be laid out, from the latest frame.
   final _layout = ValueNotifier<_PreviewLayout?>(null);
+
+  /// The latest frame, for drawing the face mesh on the preview. Updated on
+  /// every frame (not settled like [readings]), so the mesh follows the face.
+  final _meshFrame = ValueNotifier<FaceMeshFrame?>(null);
 
   @override
   String get modelVersion => 'none';
@@ -110,6 +115,7 @@ class FaceTrackingCameraService implements CameraService {
         _frames = null;
         await _tracker.stop();
         _layout.value = null;
+        _meshFrame.value = null;
       }
     });
     // Later steps run even if this one failed.
@@ -121,6 +127,7 @@ class FaceTrackingCameraService implements CameraService {
     final turns = _quarterTurns(frame);
     final layout = _layoutFor(turns);
     if (layout != _layout.value) _layout.value = layout;
+    _meshFrame.value = (frame: frame, previewQuarterTurns: turns);
 
     final reading = FaceFraming.readingFor(
       frame,
@@ -151,6 +158,7 @@ class FaceTrackingCameraService implements CameraService {
     unawaited(_frames?.cancel());
     _frames = null;
     _layout.value = null;
+    _meshFrame.value = null;
     _readings.addError(
       CameraServiceException(_failureOf(error), error.details),
       stackTrace,
@@ -186,7 +194,17 @@ class FaceTrackingCameraService implements CameraService {
       };
 
   @override
-  Widget buildPreview(BuildContext context) => _FaceTrackingPreview(_layout);
+  Widget buildPreview(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      _FaceTrackingPreview(_layout),
+      RepaintBoundary(
+        child: CustomPaint(
+          painter: FaceMeshPainter(frames: _meshFrame, platform: _platform),
+        ),
+      ),
+    ],
+  );
 
   /// Releases the camera and the face engine for good.
   Future<void> dispose() async {
@@ -194,6 +212,7 @@ class FaceTrackingCameraService implements CameraService {
     await _sync();
     await _tracker.dispose();
     _layout.dispose();
+    _meshFrame.dispose();
     await _readings.close();
     await _reactions.close();
   }

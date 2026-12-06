@@ -39,12 +39,13 @@ class CameraMiniCard extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(40, 20, 40, 36),
               child: CustomPaint(
-                painter: FaceGuidePainter(
-                  faceDetected: face,
-                  inPosition: face,
-                  strokeWidth: 1.2,
-                  dotRadius: 1.2,
-                ),
+                painter: FaceGuidePainter(inPosition: face, strokeWidth: 1.2),
+                foregroundPainter: face
+                    ? StandInFacePainter(
+                        tint: FaceGuidePainter.colorFor(inPosition: true),
+                        dotRadius: 1.2,
+                      )
+                    : null,
               ),
             ),
           ),
