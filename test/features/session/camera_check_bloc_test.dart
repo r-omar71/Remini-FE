@@ -3,6 +3,15 @@ import 'package:remini/features/session/bloc/camera_check_bloc.dart';
 import 'package:remini/features/session/repository/camera_service.dart';
 import 'package:remini/features/session/repository/fake_camera_service.dart';
 
+/// Waits for the fake camera's two check steps, however long the timers
+/// take on a busy machine (a fixed wait failed under load).
+Future<void> _untilCanStart(CameraCheckBloc bloc) async {
+  if (bloc.state.canStart) return;
+  await bloc.stream
+      .firstWhere((s) => s.canStart)
+      .timeout(const Duration(seconds: 10));
+}
+
 void main() {
   group('CameraCheckBloc', () {
     test('shows why the camera did not start, and retries', () async {
@@ -18,7 +27,7 @@ void main() {
 
       camera.failOnStart = null;
       bloc.add(const CameraCheckRetried());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await _untilCanStart(bloc);
       expect(bloc.state.failure, isNull);
       expect(bloc.state.canStart, isTrue);
     });
@@ -29,7 +38,7 @@ void main() {
       );
       final bloc = CameraCheckBloc(camera)..add(const CameraCheckStarted());
       addTearDown(bloc.close);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await _untilCanStart(bloc);
       expect(bloc.state.canStart, isTrue);
 
       camera.simulateFailure();
