@@ -49,7 +49,7 @@ lib/
     ├── patient_dashboard/    caregiver's patient dashboard (start screen for now)
     │   ├── bloc/             PatientDashboardBloc, …Event, …State
     │   ├── models/           Patient, SessionSummary, ReactionLabel, TrendRange
-    │   ├── repository/       PatientRepository, PatientApi (swap point), MockPatientApi
+    │   ├── repository/       PatientRepository, PatientApi (swap point), Http/MockPatientApi
     │   ├── view/             PatientDashboardPage, AllSessionsPage, SessionDetailsPage
     │   └── widgets/          header, start card, trend chart, recent sessions
     └── session/              run-session screen (placeholder, locked to landscape)
@@ -111,13 +111,20 @@ features/<name>/
 4. Add tests under `test/features/<name>/` (bloc tests with `bloc_test`, page tests with
    `tester.pumpApp` from `test/helpers/`).
 
-## Mock data until the backend is ready
+## Real backend or mock data
 
-`features/patient_dashboard/repository/mock_patient_api.dart` returns JSON shaped like the backend
-(snake_case, UUID ids, UTC ISO dates, durations in seconds, a count per reaction label,
-errors as `{"error": {"code", "message"}}`), and `PatientRepository` parses it with the
-same code the real API will use. When the endpoints exist, add an `HttpPatientApi` that
-implements `PatientApi` and use it in `lib/app/bootstrap.dart`. Nothing else changes.
+`PatientApi` has two versions, picked in `lib/app/bootstrap.dart` at build time:
+
+- **`HttpPatientApi`** (`--dart-define=API_URL=...` given): calls the backend through
+  `core/network/api_client.dart`, the only file that imports `package:http`. It sends and
+  reads JSON as UTF-8, waits at most `AppConfig.requestTimeout`, and turns every failure
+  into an `ApiException` (the backend's error code, `network_error` when the server can't
+  be reached, `unknown_error` otherwise).
+- **`MockPatientApi`** (no `API_URL`): returns made-up JSON shaped like the backend
+  (snake_case, UUID ids, UTC ISO dates, durations in seconds, a count per reaction label,
+  errors as `{"error": {"code", "message"}}`), so the app runs without the backend.
+
+Both return the decoded JSON body, and the repositories parse it with the same code.
 
 ## Screen orientation
 
@@ -133,6 +140,11 @@ Build-time settings are passed with `--dart-define` and read in
 ```bash
 flutter run --dart-define=API_URL=http://192.168.1.20:8000
 ```
+
+Without `API_URL` the app uses made-up data (`AppConfig.useRealBackend` is false).
+Plain `http://` is allowed only for the demo setup: Android debug and profile builds
+(`usesCleartextTraffic` in `android/app/src/debug` and `src/profile`) and, on iOS, local
+network addresses (`NSAllowsLocalNetworking`). Release builds need HTTPS.
 
 ## Privacy rules (summary)
 

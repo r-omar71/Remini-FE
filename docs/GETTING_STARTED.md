@@ -71,6 +71,36 @@ that it's seconds. While it runs, press `r` in the terminal after saving a file 
 
 Use profile mode for real speed: `flutter run --profile`. Debug mode is much slower.
 
+### Run against the real back end
+
+A plain `flutter run` uses **made-up data**, so you don't need the back end to work on
+screens. To use the real one:
+
+1. Start the back end on your laptop as its
+   [README](https://github.com/mukhaverse/Remini-BE) and
+   [docs/DEMO.md](https://github.com/mukhaverse/Remini-BE/blob/main/docs/DEMO.md) explain (database,
+   seed, then `uvicorn app.main:app --host 0.0.0.0 --port 8000`).
+2. Run the app with its address:
+
+   ```bash
+   flutter run --dart-define=API_URL=http://<ip>:8000
+   ```
+
+   | Where the app runs | `<ip>` |
+   | --- | --- |
+   | Android emulator | `10.0.2.2` (the emulator's name for your laptop) |
+   | iOS simulator | `127.0.0.1` |
+   | Real tablet | your laptop's Wi-Fi IP (`python -m scripts.network_info` in the back end prints it); both on the same Wi-Fi |
+
+   Add `--dart-define=TEST_PATIENT_ID=<id>` with the seeded patient's id if it differs
+   from the app's default (DEMO.md has the exact line).
+
+In debug builds the console prints which one the app uses (`Remini: using the backend
+at ...` or `Remini: using made-up data`). On an iPad, accept the *local network*
+prompt the first time. If a screen shows a connection error, open
+`http://<ip>:8000/health` in the device's browser first: it should show
+`{"status":"ok"}`.
+
 ## What's in the repo and why
 
 ```
