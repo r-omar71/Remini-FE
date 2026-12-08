@@ -3,16 +3,32 @@
 /// ```bash
 /// flutter run --dart-define=API_URL=http://192.168.1.20:8000
 /// ```
+///
+/// Without `API_URL` the app reads made-up data ([useRealBackend] is false),
+/// so it runs without the backend.
 abstract final class AppConfig {
   /// Brand name shown in the header. Never translated.
   static const String brandName = 'Remi';
 
-  /// Backend base URL. Defaults to the Android emulator's address for the
-  /// host machine; on a real device use your laptop's IP address.
+  /// True when the build was given `--dart-define=API_URL=...`: the app then
+  /// talks to the backend at [apiUrl]. Otherwise it uses `MockPatientApi`
+  /// (made-up data), so teammates without the backend still get a working
+  /// app.
+  static const bool useRealBackend = bool.hasEnvironment('API_URL');
+
+  /// Backend base URL, used only when [useRealBackend] is true (the mock
+  /// also uses it to build its made-up photo links). The default is the
+  /// Android emulator's address for the host machine; it has no effect
+  /// unless `API_URL` is passed. On an iOS simulator use
+  /// `http://127.0.0.1:8000`, on a real tablet your laptop's Wi-Fi IP.
   static const String apiUrl = String.fromEnvironment(
     'API_URL',
     defaultValue: 'http://10.0.2.2:8000',
   );
+
+  /// How long one backend request may take before the app shows a
+  /// connection error.
+  static const Duration requestTimeout = Duration(seconds: 10);
 
   /// Sprint 1 has no login: the app works with the one seeded test patient.
   static const String testPatientId = String.fromEnvironment(
