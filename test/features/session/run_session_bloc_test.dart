@@ -57,7 +57,7 @@ void main() {
       await tick(2);
       expect(bloc.state.currentIndex, 1);
       expect(bloc.state.elapsed, const Duration(seconds: 2));
-      expect(bloc.state.shown.first.reactions, hasLength(1));
+      expect(bloc.state.shown.first.readings, hasLength(1));
     });
 
     test('a paused session does not move on', () async {

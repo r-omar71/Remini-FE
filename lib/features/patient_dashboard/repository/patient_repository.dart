@@ -12,33 +12,45 @@ class PatientRepository {
   final PatientApi _api;
 
   Future<Patient> getPatient(String patientId) async =>
-      Patient.fromJson(_object(await _api.getPatient(patientId)));
+      readJson(await _api.getPatient(patientId), Patient.fromJson);
 
-  /// How many approved photos the patient has in the memory bank.
-  Future<int> getMemoryBankSize(String patientId) async =>
-      _list(await _api.getSessionPhotos(patientId)).length;
+  /// How many approved photos the patient has in the memory bank: the
+  /// `memories` of `GET /patients/{id}/session-photos`.
+  Future<int> getMemoryBankSize(String patientId) async => readJson(
+    await _api.getSessionPhotos(patientId),
+    (json) => (json['memories']! as List<Object?>).length,
+  );
 
-  /// Finished sessions, newest first.
+  /// Finished sessions, newest first, in the order the server sends them.
   Future<List<SessionSummary>> getSessions(
     String patientId, {
     int limit = 20,
-  }) async {
-    final list = _list(await _api.getSessions(patientId, limit: limit));
-    return [for (final item in list) SessionSummary.fromJson(_object(item))]
-      ..sort((a, b) => b.startTime.compareTo(a.startTime));
-  }
+  }) async => readJson(
+    await _api.getSessions(patientId, limit: limit),
+    (json) => [
+      for (final item in json['sessions']! as List<Object?>)
+        SessionSummary.fromJson(item! as Map<String, Object?>),
+    ],
+  );
 
   /// One session with every photo shown, in order.
   Future<SessionDetails> getSessionDetails(String sessionId) async =>
-      SessionDetails.fromJson(_object(await _api.getSession(sessionId)));
+      readJson(await _api.getSession(sessionId), SessionDetails.fromJson);
+}
 
-  static Map<String, Object?> _object(Object? json) => switch (json) {
-    final Map<String, Object?> map => map,
-    _ => throw const ApiException(code: ApiException.unknownCode),
-  };
-
-  static List<Object?> _list(Object? json) => switch (json) {
-    final List<Object?> list => list,
-    _ => throw const ApiException(code: ApiException.unknownCode),
-  };
+/// Reads a response body that should be a JSON object with [read]. A body
+/// of the wrong shape becomes an [ApiException] with
+/// [ApiException.unknownCode], so screens show their usual error instead of
+/// crashing.
+T readJson<T>(Object? json, T Function(Map<String, Object?> json) read) {
+  if (json is! Map<String, Object?>) {
+    throw const ApiException(code: ApiException.unknownCode);
+  }
+  try {
+    return read(json);
+  } on TypeError catch (e) {
+    throw ApiException(code: ApiException.unknownCode, message: '$e');
+  } on FormatException catch (e) {
+    throw ApiException(code: ApiException.unknownCode, message: '$e');
+  }
 }

@@ -11,23 +11,24 @@ class SessionMemory extends Equatable {
     required this.displayOrder,
     required this.shownAt,
     required this.reaction,
+    this.hasReaction = true,
     this.shownFor,
   });
 
-  /// One item of `memories` in `GET /sessions/{id}`. Each photo has at most
-  /// one reaction, so the counts are 0 or 1 and pick the label.
+  /// One item of `memories` in `GET /sessions/{id}`: one `reaction`
+  /// object per photo, or `null` when no face was detected for it.
   factory SessionMemory.fromJson(Map<String, Object?> json) => SessionMemory(
     memoryId: json['memory_id']! as String,
     description: (json['description'] as String?) ?? '',
     imageUrl: json['image_url']! as String,
     displayOrder: json['display_order']! as int,
     shownAt: DateTime.parse(json['shown_at']! as String).toLocal(),
-    reaction: switch (json) {
-      {'positive_count': final int n} when n > 0 => ReactionLabel.positive,
-      {'neutral_count': final int n} when n > 0 => ReactionLabel.neutral,
-      {'negative_count': final int n} when n > 0 => ReactionLabel.negative,
+    // No reaction shows as "unknown", like a photo where no face was read.
+    reaction: switch (json['reaction']) {
+      {'emotion_type': final String type} => ReactionLabel.fromCode(type),
       _ => ReactionLabel.unknown,
     },
+    hasReaction: json['reaction'] != null,
   );
 
   final String memoryId;
@@ -39,7 +40,13 @@ class SessionMemory extends Equatable {
   /// 1, 2, 3 ... in the order shown.
   final int displayOrder;
   final DateTime shownAt;
+
+  /// The photo's reaction; [ReactionLabel.unknown] when there was none.
   final ReactionLabel reaction;
+
+  /// Whether the server sent a reaction for this photo (`reaction` was not
+  /// `null`). Without one the photo only counts in `photos_shown`.
+  final bool hasReaction;
 
   /// How long the photo was on screen: until the next photo, or until the
   /// session ended for the last one.
@@ -52,6 +59,7 @@ class SessionMemory extends Equatable {
     displayOrder: displayOrder,
     shownAt: shownAt,
     reaction: reaction,
+    hasReaction: hasReaction,
     shownFor: duration,
   );
 
@@ -63,11 +71,15 @@ class SessionMemory extends Equatable {
     displayOrder,
     shownAt,
     reaction,
+    hasReaction,
     shownFor,
   ];
 }
 
 /// One session with every photo shown (`GET /sessions/{id}`, card BE-06).
+///
+/// `end_time` and `actual_duration` may be `null` (a session still in
+/// progress); there is no `planned_duration` in this response.
 class SessionDetails extends Equatable {
   const SessionDetails({
     required this.summary,

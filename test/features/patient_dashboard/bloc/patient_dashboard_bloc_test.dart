@@ -20,7 +20,7 @@ void main() {
         ),
         isA<PatientDashboardState>()
             .having((s) => s.status, 'status', PatientDashboardStatus.success)
-            .having((s) => s.patient?.name, 'name', 'Fatimah Ahmed')
+            .having((s) => s.patient?.name, 'name', 'فاطمة')
             .having((s) => s.memoryBankSize, 'memoryBankSize', 12)
             .having((s) => s.recentSessions.length, 'recent', 3),
       ],
@@ -28,8 +28,10 @@ void main() {
 
     blocTest<PatientDashboardBloc, PatientDashboardState>(
       'fails with the backend error code for an unknown patient',
-      build: () =>
-          PatientDashboardBloc(testPatientRepository(), patientId: 'nobody'),
+      build: () => PatientDashboardBloc(
+        testPatientRepository(),
+        patientId: '00000000-0000-4000-8000-00000000dead',
+      ),
       act: (bloc) => bloc.add(const PatientDashboardStarted()),
       expect: () => [
         isA<PatientDashboardState>().having(

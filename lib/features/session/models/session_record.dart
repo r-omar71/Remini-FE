@@ -13,13 +13,13 @@ class RecordedReaction extends Equatable {
   List<Object?> get props => [label, recordedAt];
 }
 
-/// A photo that was shown, and the reactions read while it was on screen.
+/// A photo that was shown, and every reaction read while it was on screen.
 class ShownPhoto extends Equatable {
   const ShownPhoto({
     required this.memoryId,
     required this.displayOrder,
     required this.shownAt,
-    this.reactions = const [],
+    this.readings = const [],
   });
 
   final String memoryId;
@@ -27,17 +27,44 @@ class ShownPhoto extends Equatable {
   /// 1, 2, 3 ... in the order shown.
   final int displayOrder;
   final DateTime shownAt;
-  final List<RecordedReaction> reactions;
 
-  ShownPhoto withReaction(RecordedReaction reaction) => ShownPhoto(
+  /// Every label the camera read for this photo, oldest first. The backend
+  /// keeps one reaction per photo: see [reaction].
+  final List<RecordedReaction> readings;
+
+  ShownPhoto withReading(RecordedReaction reading) => ShownPhoto(
     memoryId: memoryId,
     displayOrder: displayOrder,
     shownAt: shownAt,
-    reactions: [...reactions, reaction],
+    readings: [...readings, reading],
   );
 
+  /// The one reaction saved for this photo (team decision: one reaction per
+  /// photo), or `null` when nothing was read.
+  ///
+  /// It is the label read most often. On a tie, the tied label read most
+  /// recently wins. Its time is the last time that label was read.
+  RecordedReaction? get reaction {
+    final counts = <ReactionLabel, int>{};
+    final last = <ReactionLabel, int>{};
+    for (final (i, reading) in readings.indexed) {
+      counts[reading.label] = (counts[reading.label] ?? 0) + 1;
+      last[reading.label] = i;
+    }
+    ReactionLabel? best;
+    for (final label in counts.keys) {
+      if (best == null ||
+          counts[label]! > counts[best]! ||
+          (counts[label] == counts[best] && last[label]! > last[best]!)) {
+        best = label;
+      }
+    }
+    if (best == null) return null;
+    return readings[last[best]!];
+  }
+
   @override
-  List<Object?> get props => [memoryId, displayOrder, shownAt, reactions];
+  List<Object?> get props => [memoryId, displayOrder, shownAt, readings];
 }
 
 /// A finished session, ready to save with `POST /sessions` (card BE-04).
@@ -69,48 +96,76 @@ class SessionRecord extends Equatable {
   /// Which reaction reader produced the labels, e.g. `smile-v1`.
   final String modelVersion;
 
-  Iterable<RecordedReaction> get _reactions =>
-      shownPhotos.expand((p) => p.reactions);
-
+  /// How many photos got [label] as their one reaction. Photos with no
+  /// reaction count for no label (only in [shownPhotos]), as on the server.
   int count(ReactionLabel label) =>
-      _reactions.where((r) => r.label == label).length;
+      shownPhotos.where((p) => p.reaction?.label == label).length;
 
-  /// Positive ÷ every reaction except unknown, as the backend works it out.
+  /// The server's `percent_positive`: positive ÷ (positive + neutral +
+  /// negative) × 100, rounded; unknown and photos with no reaction left
+  /// out; 0 when there is nothing to count.
   int get percentPositive {
-    final read = _reactions.where((r) => r.label != ReactionLabel.unknown);
-    if (read.isEmpty) return 0;
-    return (count(ReactionLabel.positive) * 100 / read.length).round();
+    final positive = count(ReactionLabel.positive);
+    final read =
+        positive + count(ReactionLabel.neutral) + count(ReactionLabel.negative);
+    if (read == 0) return 0;
+    return (positive * 100 / read).round();
   }
 
-  /// The `POST /sessions` body from the API contract (card BE-02).
-  Map<String, Object?> toJson() => {
-    'session_id': sessionId,
-    'patient_id': patientId,
-    'start_time': _iso(startTime),
-    'end_time': _iso(endTime),
-    'planned_duration': plannedDuration?.inSeconds,
-    'actual_duration': actualDuration.inSeconds,
-    'status': status.code,
-    'shown_memories': [
-      for (final photo in shownPhotos)
-        {
-          'memory_id': photo.memoryId,
-          'display_order': photo.displayOrder,
-          'shown_at': _iso(photo.shownAt),
-          'reactions': [
-            for (final reaction in photo.reactions)
-              {
+  /// The `POST /sessions` body (`SessionCreate` in the API contract 0.1.1).
+  /// The server refuses any other key, at any level.
+  Map<String, Object?> toJson() {
+    final start = _iso(startTime);
+    var end = _iso(endTime);
+    // Times are sent in whole seconds, and the server needs end_time after
+    // start_time: a session ended within its first second ends 1 s later.
+    if (end.compareTo(start) <= 0) {
+      end = _iso(_wholeSecond(startTime).add(const Duration(seconds: 1)));
+    }
+    return {
+      'session_id': sessionId,
+      'patient_id': patientId,
+      'start_time': start,
+      'end_time': end,
+      'planned_duration': plannedDuration?.inSeconds,
+      'actual_duration': actualDuration.inSeconds,
+      'status': status.code,
+      'session_memories': [
+        for (final photo in shownPhotos)
+          {
+            'memory_id': photo.memoryId,
+            'display_order': photo.displayOrder,
+            'shown_at': _iso(photo.shownAt),
+            'reaction': switch (photo.reaction) {
+              final reaction? => {
                 'emotion_type': reaction.label.code,
+                // The smile reader gives no score in Sprint 1.
+                'confidence_score': null,
                 'model_version': modelVersion,
                 'recorded_at': _iso(reaction.recordedAt),
               },
-          ],
-        },
-    ],
-  };
+              null => null,
+            },
+          },
+      ],
+    };
+  }
 
+  static DateTime _wholeSecond(DateTime time) {
+    final utc = time.toUtc();
+    return DateTime.utc(
+      utc.year,
+      utc.month,
+      utc.day,
+      utc.hour,
+      utc.minute,
+      utc.second,
+    );
+  }
+
+  /// `2026-12-10T10:00:05Z`: UTC, whole seconds.
   static String _iso(DateTime time) =>
-      '${time.toUtc().toIso8601String().split('.').first}Z';
+      '${_wholeSecond(time).toIso8601String().split('.').first}Z';
 
   @override
   List<Object?> get props => [

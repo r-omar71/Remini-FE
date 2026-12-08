@@ -189,7 +189,7 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
       state.copyWith(
         shown: [
           ...state.shown.sublist(0, state.shown.length - 1),
-          state.shown.last.withReaction(reaction),
+          state.shown.last.withReading(reaction),
         ],
       ),
     );
