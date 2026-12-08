@@ -1,6 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/app/app.dart';
+import 'package:remini/core/config/app_config.dart';
+import 'package:remini/core/network/api_client.dart';
 import 'package:remini/core/orientation/screen_orientation.dart';
+import 'package:remini/features/patient_dashboard/repository/http_patient_api.dart';
 import 'package:remini/features/patient_dashboard/repository/mock_patient_api.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_api.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_repository.dart';
@@ -17,11 +21,19 @@ Future<void> bootstrap() async {
   // landscape (see LandscapeOnly).
   await ScreenOrientation.allowAll();
 
-  // Swap point for the backend. Until the endpoints exist, the app reads
-  // made-up data shaped like the API contract. When they do, add an
-  // `HttpPatientApi implements PatientApi` that calls AppConfig.apiUrl and
-  // use it here; nothing else changes.
-  final PatientApi api = MockPatientApi();
+  // Swap point for the backend. With `--dart-define=API_URL=...` the app
+  // talks to the FastAPI backend at that address; without it, it reads
+  // made-up data shaped like the API contract, so it runs with no backend.
+  final PatientApi api = AppConfig.useRealBackend
+      ? HttpPatientApi(ApiClient(baseUrl: AppConfig.apiUrl))
+      : MockPatientApi();
+  if (kDebugMode) {
+    debugPrint(
+      AppConfig.useRealBackend
+          ? 'Remini: using the backend at ${AppConfig.apiUrl}'
+          : 'Remini: using made-up data (no API_URL given)',
+    );
+  }
 
   // Swap point for the camera. Until the camera and face tracking are
   // connected (ARP-96, ARP-84), a fake camera passes the checks and reads
