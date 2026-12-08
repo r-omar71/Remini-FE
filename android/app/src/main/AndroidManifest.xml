@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Talks to the Remini backend. Debug builds also get it from
+         src/debug, but release builds need it here. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="Remi"
         android:name="${applicationName}"
