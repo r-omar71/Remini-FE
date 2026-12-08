@@ -4,7 +4,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remini/core/config/app_config.dart';
 import 'package:remini/core/network/api_exception.dart';
-import 'package:remini/features/patient_dashboard/models/caregiver.dart';
 import 'package:remini/features/patient_dashboard/models/patient.dart';
 import 'package:remini/features/patient_dashboard/models/session_summary.dart';
 import 'package:remini/features/patient_dashboard/models/trend_range.dart';
@@ -46,9 +45,9 @@ class PatientDashboardBloc
   ) async {
     emit(state.copyWith(status: PatientDashboardStatus.loading));
     try {
-      final (patient, caregiver, memoryBankSize, sessions) = await (
+      // No caregiver: `GET /me` comes back in Sprint 2 with accounts.
+      final (patient, memoryBankSize, sessions) = await (
         _repository.getPatient(patientId),
-        _repository.getCurrentCaregiver(),
         _repository.getMemoryBankSize(patientId),
         _repository.getSessions(
           patientId,
@@ -59,7 +58,6 @@ class PatientDashboardBloc
         state.copyWith(
           status: PatientDashboardStatus.success,
           patient: patient,
-          caregiver: caregiver,
           memoryBankSize: memoryBankSize,
           sessions: sessions,
         ),
@@ -76,7 +74,7 @@ class PatientDashboardBloc
 
   static String _firstApiCode(Object? errors) {
     final list = switch (errors) {
-      final (Object?, Object?, Object?, Object?) r => [r.$1, r.$2, r.$3, r.$4],
+      final (Object?, Object?, Object?) r => [r.$1, r.$2, r.$3],
       _ => const <Object?>[],
     };
     for (final error in list) {

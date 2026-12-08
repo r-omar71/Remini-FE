@@ -1,5 +1,4 @@
 import 'package:remini/core/network/api_exception.dart';
-import 'package:remini/features/patient_dashboard/models/caregiver.dart';
 import 'package:remini/features/patient_dashboard/models/patient.dart';
 import 'package:remini/features/patient_dashboard/models/session_details.dart';
 import 'package:remini/features/patient_dashboard/models/session_summary.dart';
@@ -32,9 +31,6 @@ class PatientRepository {
   /// One session with every photo shown, in order.
   Future<SessionDetails> getSessionDetails(String sessionId) async =>
       SessionDetails.fromJson(_object(await _api.getSession(sessionId)));
-
-  Future<Caregiver> getCurrentCaregiver() async =>
-      Caregiver.fromJson(_object(await _api.getCurrentUser()));
 
   static Map<String, Object?> _object(Object? json) => switch (json) {
     final Map<String, Object?> map => map,

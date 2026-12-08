@@ -24,6 +24,6 @@ abstract interface class PatientApi {
   /// their reactions (card BE-04). [body] is the contract's JSON body.
   Future<void> saveSession(Map<String, Object?> body);
 
-  /// `GET /me`: the signed-in caregiver (Sprint 2, once accounts exist).
-  Future<Object?> getCurrentUser();
+  // `GET /me` (the signed-in caregiver) comes back in Sprint 2 with accounts.
+  // The backend doesn't have it yet, so the app must not call it.
 }

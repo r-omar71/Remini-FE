@@ -9,7 +9,7 @@ import '../../../helpers/pump_app.dart';
 void main() {
   group('PatientDashboardBloc', () {
     blocTest<PatientDashboardBloc, PatientDashboardState>(
-      'loads the patient, caregiver, memory bank and sessions',
+      'loads the patient, memory bank and sessions (no GET /me)',
       build: () => PatientDashboardBloc(testPatientRepository()),
       act: (bloc) => bloc.add(const PatientDashboardStarted()),
       expect: () => [
@@ -21,7 +21,6 @@ void main() {
         isA<PatientDashboardState>()
             .having((s) => s.status, 'status', PatientDashboardStatus.success)
             .having((s) => s.patient?.name, 'name', 'Fatimah Ahmed')
-            .having((s) => s.caregiver?.initials, 'initials', 'NA')
             .having((s) => s.memoryBankSize, 'memoryBankSize', 12)
             .having((s) => s.recentSessions.length, 'recent', 3),
       ],

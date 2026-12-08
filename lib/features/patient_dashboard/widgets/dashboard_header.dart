@@ -4,20 +4,17 @@ import 'package:remini/app/locale_cubit.dart';
 import 'package:remini/core/config/app_config.dart';
 import 'package:remini/core/layout/breakpoints.dart';
 import 'package:remini/core/theme/app_colors.dart';
-import 'package:remini/features/patient_dashboard/models/caregiver.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
 /// Logo, language switch, notifications and the caregiver chip.
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({
     required this.size,
-    required this.caregiver,
     required this.onNotificationsPressed,
     super.key,
   });
 
   final ScreenSize size;
-  final Caregiver? caregiver;
   final VoidCallback onNotificationsPressed;
 
   @override
@@ -41,10 +38,8 @@ class DashboardHeader extends StatelessWidget {
           showDot: true,
           onPressed: onNotificationsPressed,
         ),
-        if (caregiver case final caregiver?) ...[
-          SizedBox(width: size.isPhone ? 8 : 12),
-          _CaregiverChip(caregiver: caregiver, compact: size.isPhone),
-        ],
+        SizedBox(width: size.isPhone ? 8 : 12),
+        _CaregiverChip(compact: size.isPhone),
       ],
     );
   }
@@ -136,10 +131,11 @@ class CircleIconButton extends StatelessWidget {
   }
 }
 
+/// Shows the role only, with a plain person avatar. Sprint 1 has no
+/// accounts, so there is no name to show; the caregiver's name and initials
+/// come back with `GET /me` in Sprint 2.
 class _CaregiverChip extends StatelessWidget {
-  const _CaregiverChip({required this.caregiver, required this.compact});
-
-  final Caregiver caregiver;
+  const _CaregiverChip({required this.compact});
 
   /// Phones show the avatar only.
   final bool compact;
@@ -155,17 +151,10 @@ class _CaregiverChip extends StatelessWidget {
         color: Color(0xFF856EBE),
         shape: BoxShape.circle,
       ),
-      child: Text(
-        caregiver.initials,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      child: const Icon(Icons.person_rounded, size: 20, color: Colors.white),
     );
     return Tooltip(
-      message: caregiver.name,
+      message: l10n.dashboardCaregiverRole,
       child: Container(
         height: 48,
         padding: EdgeInsetsDirectional.only(start: 6, end: compact ? 6 : 18),

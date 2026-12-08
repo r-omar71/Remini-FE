@@ -274,18 +274,6 @@ class MockPatientApi implements PatientApi {
     return null;
   }
 
-  @override
-  Future<Object?> getCurrentUser() async {
-    await Future<void>.delayed(latency);
-    return jsonDecode('''
-      {
-        "user_id": "${_uuid(0x001)}",
-        "name": "Noura Ali",
-        "role": "caregiver"
-      }
-    ''');
-  }
-
   void _checkPatient(String patientId) {
     if (patientId != AppConfig.testPatientId) {
       throw ApiException.fromJson(
