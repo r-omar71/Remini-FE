@@ -1,5 +1,4 @@
 import 'package:remini/core/network/api_client.dart';
-import 'package:remini/core/network/api_exception.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_api.dart';
 
 /// The real backend: calls the endpoints in docs/API_CONTRACT.md and returns
@@ -36,11 +35,6 @@ class HttpPatientApi implements PatientApi {
     // 201 when saved, 200 when this session_id was already saved: both fine.
     await _client.post('/sessions', body);
   }
-
-  // TODO(sprint-2): remove; /me is removed from PatientApi on feat/connect-contract
-  @override
-  Future<Object?> getCurrentUser() async =>
-      throw const ApiException(code: ApiException.unknownCode);
 
   /// Closes the connections. Not usable afterwards.
   void close() => _client.close();

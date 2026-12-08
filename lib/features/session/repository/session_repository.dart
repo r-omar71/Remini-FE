@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:remini/core/network/api_exception.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_api.dart';
+import 'package:remini/features/patient_dashboard/repository/patient_repository.dart';
 import 'package:remini/features/session/models/session_photo.dart';
 import 'package:remini/features/session/models/session_record.dart';
 
@@ -20,17 +20,17 @@ class SessionRepository {
   /// Fires after each session is saved, so the dashboard can reload.
   Stream<SessionRecord> get saved => _saved.stream;
 
-  /// `GET /patients/{patient_id}/session-photos`, in `manual_order`.
-  Future<List<SessionPhoto>> getSessionPhotos(String patientId) async {
-    final json = await _api.getSessionPhotos(patientId);
-    if (json is! List<Object?>) {
-      throw const ApiException(code: ApiException.unknownCode);
-    }
-    return [
-      for (final item in json)
-        if (item is Map<String, Object?>) SessionPhoto.fromJson(item),
-    ]..sort((a, b) => a.order.compareTo(b.order));
-  }
+  /// `GET /patients/{patient_id}/session-photos`: the `memories`, in the
+  /// order the server sends them (`manual_order` first, then photos without
+  /// one). Not sorted again here.
+  Future<List<SessionPhoto>> getSessionPhotos(String patientId) async =>
+      readJson(
+        await _api.getSessionPhotos(patientId),
+        (json) => [
+          for (final item in json['memories']! as List<Object?>)
+            SessionPhoto.fromJson(item! as Map<String, Object?>),
+        ],
+      );
 
   /// `POST /sessions`.
   Future<void> saveSession(SessionRecord record) async {

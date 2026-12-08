@@ -150,7 +150,6 @@ class _Dashboard extends StatelessWidget {
                     0,
                     DashboardHeader(
                       size: size,
-                      caregiver: state.caregiver,
                       onNotificationsPressed: () => _comingSoon(context),
                     ),
                   ),

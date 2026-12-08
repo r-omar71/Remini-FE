@@ -30,10 +30,11 @@ abstract final class AppConfig {
   /// connection error.
   static const Duration requestTimeout = Duration(seconds: 10);
 
-  /// Sprint 1 has no login: the app works with the one seeded test patient.
+  /// Sprint 1 has no login: the app works with the one seeded test patient,
+  /// `PATIENT_ID` in the backend's `scripts/seed.py`.
   static const String testPatientId = String.fromEnvironment(
     'TEST_PATIENT_ID',
-    defaultValue: '6f1c2a4e-8b7d-4c3a-9e21-5d0f7a3b9c10',
+    defaultValue: 'a1b2c3d4-0000-0000-0000-000000000001',
   );
 
   /// How many recent sessions the dashboard asks for (backend default: 20).

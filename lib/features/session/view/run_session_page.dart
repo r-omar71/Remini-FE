@@ -217,6 +217,7 @@ class _Session extends StatelessWidget {
             child: SessionPhotoView(
               key: ValueKey(state.currentIndex),
               photo: photo,
+              index: state.currentIndex,
             ),
           ),
         ),

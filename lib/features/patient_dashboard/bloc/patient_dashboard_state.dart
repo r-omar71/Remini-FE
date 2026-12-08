@@ -6,7 +6,6 @@ class PatientDashboardState extends Equatable {
   const PatientDashboardState({
     this.status = PatientDashboardStatus.loading,
     this.patient,
-    this.caregiver,
     this.memoryBankSize = 0,
     this.sessions = const [],
     this.range = TrendRange.month,
@@ -15,7 +14,6 @@ class PatientDashboardState extends Equatable {
 
   final PatientDashboardStatus status;
   final Patient? patient;
-  final Caregiver? caregiver;
   final int memoryBankSize;
 
   /// All loaded sessions, newest first.
@@ -40,7 +38,6 @@ class PatientDashboardState extends Equatable {
   PatientDashboardState copyWith({
     PatientDashboardStatus? status,
     Patient? patient,
-    Caregiver? caregiver,
     int? memoryBankSize,
     List<SessionSummary>? sessions,
     TrendRange? range,
@@ -48,7 +45,6 @@ class PatientDashboardState extends Equatable {
   }) => PatientDashboardState(
     status: status ?? this.status,
     patient: patient ?? this.patient,
-    caregiver: caregiver ?? this.caregiver,
     memoryBankSize: memoryBankSize ?? this.memoryBankSize,
     sessions: sessions ?? this.sessions,
     range: range ?? this.range,
@@ -59,7 +55,6 @@ class PatientDashboardState extends Equatable {
   List<Object?> get props => [
     status,
     patient,
-    caregiver,
     memoryBankSize,
     sessions,
     range,

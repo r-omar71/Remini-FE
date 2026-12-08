@@ -23,7 +23,7 @@ void main() {
       await tester.pumpApp(const PatientDashboardPage());
       await tester.pumpAndSettle();
 
-      expect(find.text('Fatimah Ahmed'), findsOneWidget);
+      expect(find.text('فاطمة'), findsOneWidget);
       expect(find.text('Ready for a session?'), findsOneWidget);
       expect(find.text('Recent sessions'), findsOneWidget);
       expect(find.byType(TrendChart), findsOneWidget);
@@ -43,7 +43,7 @@ void main() {
 
       expect(find.text('جاهز لبدء جلسة؟'), findsOneWidget);
       // Typed text is shown as typed, never translated.
-      expect(find.text('Fatimah Ahmed'), findsOneWidget);
+      expect(find.text('فاطمة'), findsOneWidget);
       expect(
         Directionality.of(tester.element(find.byType(Scaffold))),
         TextDirection.rtl,

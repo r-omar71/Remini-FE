@@ -19,8 +19,8 @@ class Patient extends Equatable {
   final String id;
   final String name;
 
-  /// Not in the BE-03 response yet (only `patient_id` and `name`); the
-  /// dashboard hides the age while it's missing.
+  /// `birth_date` (`YYYY-MM-DD`). Always sent by the backend; the dashboard
+  /// hides the age if it is ever missing.
   final DateTime? birthDate;
 
   /// Age in whole years on [today].

@@ -8,6 +8,15 @@ extension ApiErrorText on AppLocalizations {
     ApiException.patientNotFoundCode => errorPatientNotFound,
     ApiException.sessionNotFoundCode => errorSessionNotFound,
     ApiException.networkCode => errorNetwork,
+    // Only POST /sessions sends these (the run session screen shows its own
+    // "couldn't save" line with Try again), and the caregiver can't fix any
+    // of them, so they get the general message. So does any code the app
+    // doesn't know yet (`not_found`, `internal_error` ...).
+    ApiException.validationErrorCode ||
+    ApiException.memoryNotFoundCode ||
+    ApiException.memoryNotApprovedCode ||
+    ApiException.sessionConflictCode ||
+    ApiException.payloadTooLargeCode ||
     _ => errorUnknown,
   };
 }

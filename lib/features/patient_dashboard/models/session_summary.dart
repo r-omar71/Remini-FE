@@ -19,7 +19,9 @@ enum SessionStatus {
 
 /// One finished session, as listed on the dashboard.
 ///
-/// Matches one item of `GET /patients/{patient_id}/sessions` (card BE-05).
+/// Matches one item of `sessions` in `GET /patients/{patient_id}/sessions`
+/// (`SessionCard`, card BE-05); `GET /sessions/{id}` has the same fields.
+/// `actual_duration` may be `null` (read as zero).
 class SessionSummary extends Equatable {
   const SessionSummary({
     required this.id,
