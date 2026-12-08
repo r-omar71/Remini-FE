@@ -1,0 +1,28 @@
+{
+  "session_id": "3f0c6c2e-8a51-4a57-9d43-2b6f1c0e9a11",
+  "patient_id": "a1b2c3d4-0000-0000-0000-000000000001",
+  "start_time": "2026-12-10T10:00:00Z",
+  "end_time": "2026-12-10T10:12:30Z",
+  "planned_duration": null,
+  "actual_duration": 690,
+  "status": "ended_early",
+  "session_memories": [
+    {
+      "memory_id": "a1b2c3d4-0000-0000-0000-000000000101",
+      "display_order": 1,
+      "shown_at": "2026-12-10T10:00:05Z",
+      "reaction": {
+        "emotion_type": "positive",
+        "confidence_score": null,
+        "model_version": "smile-v1",
+        "recorded_at": "2026-12-10T10:00:20Z"
+      }
+    },
+    {
+      "memory_id": "a1b2c3d4-0000-0000-0000-000000000102",
+      "display_order": 2,
+      "shown_at": "2026-12-10T10:04:10Z",
+      "reaction": null
+    }
+  ]
+}

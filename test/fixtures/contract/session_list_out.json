@@ -1,0 +1,16 @@
+{
+  "patient_id": "a1b2c3d4-0000-0000-0000-000000000001",
+  "sessions": [
+    {
+      "session_id": "3f0c6c2e-8a51-4a57-9d43-2b6f1c0e9a11",
+      "start_time": "2026-12-10T10:00:00Z",
+      "actual_duration": 690,
+      "status": "ended_early",
+      "photos_shown": 2,
+      "positive_count": 1,
+      "neutral_count": 0,
+      "negative_count": 0,
+      "unknown_count": 0
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Request is not valid",
+    "fields": ["session_memories.0.reaction.emotion_type", "end_time"]
+  }
+}
