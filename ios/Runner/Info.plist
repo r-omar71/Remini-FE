@@ -68,6 +68,13 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Remi connects to the Remini server on your local network to load memory photos and save session results.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Remi uses the front camera to notice facial reactions during a session. Images are analysed on this device and are never saved or sent.</string>
 </dict>
