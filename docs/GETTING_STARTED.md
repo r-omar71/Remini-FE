@@ -138,14 +138,15 @@ steps for adding a screen: [ARCHITECTURE.md](ARCHITECTURE.md).
 ### Where the backend fits
 
 ```
-Tablet app (this repo)                        Backend (its own repo, later)
-camera → face tracking → emotion reader → label ──▶ saves results, accounts, photos
-        (all on the device)                         (from Sprint 2 onwards)
+Tablet app (this repo)                        Backend (Remini-BE)
+camera → face tracking → emotion reader → label ──▶ patient, photos, saved sessions
+        (all on the device)                         (accounts from Sprint 2)
 ```
 
-Sprint 1 doesn't need the backend at all. When the app starts talking to it, every
-endpoint is written in [API_CONTRACT.md](API_CONTRACT.md) first, so both sides use the
-same names.
+The app talks to the backend through the endpoints in the
+[API contract](API_CONTRACT.md), which the backend repo owns. Without `API_URL` the app
+uses made-up data shaped exactly like the contract, so you can work without the backend
+running.
 
 ### What's already there for you
 
