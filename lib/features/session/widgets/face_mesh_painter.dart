@@ -25,6 +25,9 @@ class FaceMeshPainter extends CustomPainter {
   final ValueListenable<FaceMeshFrame?> frames;
   final TargetPlatform platform;
 
+  /// The camera check's preview height, where lines and dots are full size.
+  static const _fullSize = 600.0;
+
   static final Paint _meshPaint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 0.5
@@ -72,14 +75,21 @@ class FaceMeshPainter extends CustomPainter {
       box: size,
     );
     final topology = face.topology;
+    // Thinner lines and smaller dots on a small preview (the session's
+    // corner card), so the face stays readable instead of a white blob.
+    final scale = (size.shortestSide / _fullSize).clamp(0.4, 1.0);
 
     if (topology.mesh.isNotEmpty) {
+      _meshPaint.strokeWidth = 0.5 * scale;
       canvas.drawPath(_edges(topology.mesh, points), _meshPaint);
     }
     for (final MapEntry(:key, :value) in topology.features.entries) {
       final paint = _featurePaints[key];
-      if (paint != null) canvas.drawPath(_edges(value, points), paint);
+      if (paint == null) continue;
+      paint.strokeWidth = 1.4 * scale;
+      canvas.drawPath(_edges(value, points), paint);
     }
+    _pointPaint.strokeWidth = 1.8 * scale;
     canvas.drawPoints(PointMode.points, points, _pointPaint);
   }
 

@@ -1,13 +1,15 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/core/theme/app_colors.dart';
 import 'package:remini/features/patient_dashboard/widgets/formatters.dart';
 import 'package:remini/features/session/bloc/run_session_bloc.dart';
-import 'package:remini/features/session/widgets/face_guide_painter.dart';
+import 'package:remini/features/session/repository/camera_service.dart';
 import 'package:remini/features/session/widgets/session_buttons.dart';
 import 'package:remini/features/session/widgets/session_format.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
-/// Small camera card in the corner: is the patient's face in view?
+/// Small camera card in the corner: the live camera picture with the
+/// tracked face, and whether the patient's face is in view.
 class CameraMiniCard extends StatelessWidget {
   const CameraMiniCard({required this.state, super.key});
 
@@ -33,22 +35,17 @@ class CameraMiniCard extends StatelessWidget {
           width: 1.5,
         ),
       ),
+      // The live picture with the moving face mesh, the same one the camera
+      // check shows, clipped to the card's rounded corners.
       child: Stack(
         children: [
-          Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(40, 20, 40, 36),
-              child: CustomPaint(
-                painter: FaceGuidePainter(inPosition: face, strokeWidth: 1.2),
-                foregroundPainter: face
-                    ? StandInFacePainter(
-                        tint: FaceGuidePainter.colorFor(inPosition: true),
-                        dotRadius: 1.2,
-                      )
-                    : null,
+          if (!failed)
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20.5),
+                child: context.read<CameraService>().buildPreview(context),
               ),
             ),
-          ),
           PositionedDirectional(
             top: 10,
             start: 10,

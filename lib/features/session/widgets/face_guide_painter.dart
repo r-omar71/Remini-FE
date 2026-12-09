@@ -69,9 +69,8 @@ class FaceGuidePainter extends CustomPainter {
       old.inPosition != inPosition || old.strokeWidth != strokeWidth;
 }
 
-/// A drawn stand-in face in the oval, for the pretend camera (and the small
-/// session card until it shows the live picture). The real camera draws the
-/// tracked face instead (`FaceMeshPainter`).
+/// A drawn stand-in face in the oval, for the pretend camera. The real
+/// camera draws the tracked face instead (`FaceMeshPainter`).
 class StandInFacePainter extends CustomPainter {
   const StandInFacePainter({
     required this.tint,
