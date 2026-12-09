@@ -13,8 +13,9 @@ this way, and what you need to do to start working. About 10 minutes to read.
   rules for branches and reviews.
 - **Face tracking is plugged in** as `lib/features/face_tracking/` (MediaPipe, 478 face
   points, 52 expression values). Screens use it only through `CameraService`, never the
-  `camera` package directly. Reactions aren't read yet; for made-up ones, or on an
-  emulator, run with `--dart-define=FAKE_CAMERA=true`.
+  `camera` package directly. Reactions are read by the smile rule
+  ([decision 0006](decisions/0006-smile-rule.md)); for made-up ones, or on an emulator,
+  run with `--dart-define=FAKE_CAMERA=true`.
 
 ## Do I only need to clone it?
 
