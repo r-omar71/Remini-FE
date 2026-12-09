@@ -10,6 +10,7 @@ import 'package:remini/features/face_tracking/domain/face_tracking_frame.dart';
 import 'package:remini/features/face_tracking/domain/preview_rotation.dart';
 import 'package:remini/features/patient_dashboard/models/reaction_label.dart';
 import 'package:remini/features/session/models/camera_reading.dart';
+import 'package:remini/features/session/models/smile_rule.dart';
 import 'package:remini/features/session/repository/camera_service.dart';
 import 'package:remini/features/session/repository/face_framing.dart';
 import 'package:remini/features/session/widgets/face_mesh_painter.dart';
@@ -22,8 +23,10 @@ import 'package:remini/features/session/widgets/face_mesh_painter.dart';
 /// - Each frame becomes a [CameraReading] with [FaceFraming], published only
 ///   when it has changed and stayed the same for [settleFrames] frames, so
 ///   the oval and Start session don't flicker at the edge of the oval.
-/// - Reactions: none yet. The smile rule / emotion model (ARP-84) will read
-///   them from each face's expression values and add them to [reactions].
+/// - Reactions: the smile rule ([SmileRule], ARP-84) reads the largest
+///   face's smile values and head pose on every frame and adds one label to
+///   [reactions] every [SmileRuleConfig.readingInterval] while the camera
+///   is on. Only the label leaves this class.
 ///
 /// Camera frames are analysed on the tablet and dropped; nothing is stored
 /// or sent (NFR-4).
@@ -32,13 +35,18 @@ class FaceTrackingCameraService implements CameraService {
     required this._tracker,
     TargetPlatform? platform,
     this.settleFrames = 3,
-  }) : _platform = platform ?? defaultTargetPlatform;
+    SmileRuleConfig smileRule = SmileRuleConfig.standard,
+  }) : _platform = platform ?? defaultTargetPlatform,
+       _smileRule = SmileRule(config: smileRule);
 
   final FaceTracker _tracker;
   final TargetPlatform _platform;
 
   /// How many frames in a row a new reading must hold before it's published.
   final int settleFrames;
+
+  /// Turns frames into reaction labels.
+  final SmileRule _smileRule;
 
   final _users = <Object>{};
   final _readings = StreamController<CameraReading>.broadcast();
@@ -61,7 +69,10 @@ class FaceTrackingCameraService implements CameraService {
   final _meshFrame = ValueNotifier<FaceMeshFrame?>(null);
 
   @override
-  String get modelVersion => 'none';
+  String get modelVersion => smileModelVersion;
+
+  /// Version tag of the Sprint 1 smile rule, as in the API contract.
+  static const String smileModelVersion = 'smile-v1';
 
   @override
   Stream<CameraReading> get readings => _readings.stream;
@@ -113,6 +124,8 @@ class FaceTrackingCameraService implements CameraService {
         _running = false;
         await _frames?.cancel();
         _frames = null;
+        // A half-finished reading is dropped, like the pretend camera's.
+        _smileRule.reset();
         await _tracker.stop();
         _layout.value = null;
         _meshFrame.value = null;
@@ -128,6 +141,7 @@ class FaceTrackingCameraService implements CameraService {
     final layout = _layoutFor(turns);
     if (layout != _layout.value) _layout.value = layout;
     _meshFrame.value = (frame: frame, previewQuarterTurns: turns);
+    _readReaction(frame);
 
     final reading = FaceFraming.readingFor(
       frame,
@@ -150,6 +164,23 @@ class FaceTrackingCameraService implements CameraService {
     }
   }
 
+  /// Feeds the frame to the smile rule and passes on any label it makes.
+  /// The frame itself is not kept.
+  void _readReaction(FaceTrackingFrame frame) {
+    final face = frame.isHeld ? null : frame.primaryFace;
+    final label = _smileRule.add(
+      frame.capturedAt,
+      face == null
+          ? null
+          : SmileInput.fromExpressions(
+              face.expressions,
+              yaw: face.headPose?.yaw,
+              pitch: face.headPose?.pitch,
+            ),
+    );
+    if (label != null && !_reactions.isClosed) _reactions.add(label);
+  }
+
   void _onFrameError(Object error, StackTrace stackTrace) {
     // Other errors affect one frame only.
     if (error is! FaceTrackerException) return;
@@ -157,6 +188,7 @@ class FaceTrackingCameraService implements CameraService {
     _running = false;
     unawaited(_frames?.cancel());
     _frames = null;
+    _smileRule.reset();
     _layout.value = null;
     _meshFrame.value = null;
     _readings.addError(
@@ -169,6 +201,7 @@ class FaceTrackingCameraService implements CameraService {
     _published = const CameraReading.none();
     _candidate = null;
     _candidateFrames = 0;
+    _smileRule.reset();
   }
 
   int _quarterTurns(FaceTrackingFrame frame) => previewQuarterTurns(
