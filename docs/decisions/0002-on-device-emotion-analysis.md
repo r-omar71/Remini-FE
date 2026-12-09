@@ -23,6 +23,10 @@ Run face detection and emotion analysis **inside the app on the tablet**. Camera
 stay in memory, are never saved and never sent. The server only receives
 `label`, `confidence`, `timestamp`, `model_version` (see [API contract](../API_CONTRACT.md)).
 
+> **Note (2026-12-08):** the agreed contract names these `emotion_type`, `confidence_score`,
+> `recorded_at` and `model_version`, one reaction per photo shown (see
+> [0005](0005-connect-app-to-backend.md)). The decision itself is unchanged.
+
 ## Options considered
 
 - **On the device (chosen)**

@@ -11,11 +11,10 @@ this way, and what you need to do to start working. About 10 minutes to read.
 - This repo is set up and **empty on purpose**: the app runs and shows a blank start
   screen in English or Arabic. It has automatic checks on every pull request, and team
   rules for branches and reviews.
-- **Start building the front end now; don't wait for the camera.** Face detection
-  (MediaPipe, 478 face points, 52 expression values) is being finished on the iPad
-  separately, and Shumokh will plug it in later as `lib/features/face_tracking/`.
-  Until then, build screens without the camera, use made-up reactions (e.g. `positive`,
-  0.8) where a screen needs one, and don't add a camera package yourself.
+- **Face tracking is plugged in** as `lib/features/face_tracking/` (MediaPipe, 478 face
+  points, 52 expression values). Screens use it only through `CameraService`, never the
+  `camera` package directly. Reactions aren't read yet; for made-up ones, or on an
+  emulator, run with `--dart-define=FAKE_CAMERA=true`.
 
 ## Do I only need to clone it?
 
@@ -71,6 +70,36 @@ that it's seconds. While it runs, press `r` in the terminal after saving a file 
 
 Use profile mode for real speed: `flutter run --profile`. Debug mode is much slower.
 
+### Run against the real back end
+
+A plain `flutter run` uses **made-up data**, so you don't need the back end to work on
+screens. To use the real one:
+
+1. Start the back end on your laptop as its
+   [README](https://github.com/mukhaverse/Remini-BE) and
+   [docs/DEMO.md](https://github.com/mukhaverse/Remini-BE/blob/main/docs/DEMO.md) explain (database,
+   seed, then `uvicorn app.main:app --host 0.0.0.0 --port 8000`).
+2. Run the app with its address:
+
+   ```bash
+   flutter run --dart-define=API_URL=http://<ip>:8000
+   ```
+
+   | Where the app runs | `<ip>` |
+   | --- | --- |
+   | Android emulator | `10.0.2.2` (the emulator's name for your laptop) |
+   | iOS simulator | `127.0.0.1` |
+   | Real tablet | your laptop's Wi-Fi IP (`python -m scripts.network_info` in the back end prints it); both on the same Wi-Fi |
+
+   Add `--dart-define=TEST_PATIENT_ID=<id>` with the seeded patient's id if it differs
+   from the app's default (DEMO.md has the exact line).
+
+In debug builds the console prints which one the app uses (`Remini: using the backend
+at ...` or `Remini: using made-up data`). On an iPad, accept the *local network*
+prompt the first time. If a screen shows a connection error, open
+`http://<ip>:8000/health` in the device's browser first: it should show
+`{"status":"ok"}`.
+
 ## What's in the repo and why
 
 ```
@@ -108,14 +137,15 @@ steps for adding a screen: [ARCHITECTURE.md](ARCHITECTURE.md).
 ### Where the backend fits
 
 ```
-Tablet app (this repo)                        Backend (its own repo, later)
-camera → face tracking → emotion reader → label ──▶ saves results, accounts, photos
-        (all on the device)                         (from Sprint 2 onwards)
+Tablet app (this repo)                        Backend (Remini-BE)
+camera → face tracking → emotion reader → label ──▶ patient, photos, saved sessions
+        (all on the device)                         (accounts from Sprint 2)
 ```
 
-Sprint 1 doesn't need the backend at all. When the app starts talking to it, every
-endpoint is written in [API_CONTRACT.md](API_CONTRACT.md) first, so both sides use the
-same names.
+The app talks to the backend through the endpoints in the
+[API contract](API_CONTRACT.md), which the backend repo owns. Without `API_URL` the app
+uses made-up data shaped exactly like the contract, so you can work without the backend
+running.
 
 ### What's already there for you
 

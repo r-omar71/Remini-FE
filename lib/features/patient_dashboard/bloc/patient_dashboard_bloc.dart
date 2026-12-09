@@ -4,7 +4,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remini/core/config/app_config.dart';
 import 'package:remini/core/network/api_exception.dart';
-import 'package:remini/features/patient_dashboard/models/caregiver.dart';
 import 'package:remini/features/patient_dashboard/models/patient.dart';
 import 'package:remini/features/patient_dashboard/models/session_summary.dart';
 import 'package:remini/features/patient_dashboard/models/trend_range.dart';
@@ -20,7 +19,11 @@ class PatientDashboardBloc
   PatientDashboardBloc(
     this._repository, {
     this.patientId = AppConfig.testPatientId,
+    Stream<Object?>? sessionsChanged,
   }) : super(const PatientDashboardState()) {
+    _sessionsChanged = sessionsChanged?.listen(
+      (_) => add(const PatientDashboardRefreshed()),
+    );
     on<PatientDashboardStarted>(_onLoad);
     on<PatientDashboardRefreshed>(_onLoad);
     on<PatientDashboardRangeChanged>(
@@ -29,6 +32,9 @@ class PatientDashboardBloc
   }
 
   final PatientRepository _repository;
+
+  /// Reloads when a new session is saved (e.g. after a run session).
+  StreamSubscription<Object?>? _sessionsChanged;
 
   /// Sprint 1: always the seeded test patient.
   final String patientId;
@@ -39,9 +45,9 @@ class PatientDashboardBloc
   ) async {
     emit(state.copyWith(status: PatientDashboardStatus.loading));
     try {
-      final (patient, caregiver, memoryBankSize, sessions) = await (
+      // No caregiver: `GET /me` comes back in Sprint 2 with accounts.
+      final (patient, memoryBankSize, sessions) = await (
         _repository.getPatient(patientId),
-        _repository.getCurrentCaregiver(),
         _repository.getMemoryBankSize(patientId),
         _repository.getSessions(
           patientId,
@@ -52,7 +58,6 @@ class PatientDashboardBloc
         state.copyWith(
           status: PatientDashboardStatus.success,
           patient: patient,
-          caregiver: caregiver,
           memoryBankSize: memoryBankSize,
           sessions: sessions,
         ),
@@ -69,12 +74,18 @@ class PatientDashboardBloc
 
   static String _firstApiCode(Object? errors) {
     final list = switch (errors) {
-      final (Object?, Object?, Object?, Object?) r => [r.$1, r.$2, r.$3, r.$4],
+      final (Object?, Object?, Object?) r => [r.$1, r.$2, r.$3],
       _ => const <Object?>[],
     };
     for (final error in list) {
       if (error case AsyncError(error: final ApiException api)) return api.code;
     }
     return ApiException.unknownCode;
+  }
+
+  @override
+  Future<void> close() async {
+    await _sessionsChanged?.cancel();
+    return super.close();
   }
 }

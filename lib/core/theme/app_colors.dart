@@ -33,4 +33,17 @@ abstract final class AppColors {
   static const Color neutralText = Color(0xFF6E6879);
   static const Color negative = peach;
   static const Color negativeBackground = Color(0xFFFDF0E7);
+
+  // Session screens (camera check, run session): dark, so the photo stands
+  // out and the screen doesn't glare at the patient.
+  static const Color sessionBackground = Color(0xFF211A2D);
+  static const Color sessionControl = Color(0x8C2A2236);
+  static const Color pausedCard = Color(0xFF5B3E96);
+  static const Color pausedDial = Color(0xFF4E3483);
+  static const Color pausedDialText = Color(0xFFCFC3EE);
+  static const Color liveDot = Color(0xFFE0605A);
+  static const Color endCardPetal1 = Color(0xFFE8907F);
+  static const Color endCardPetal2 = Color(0xFFF2A97E);
+  static const Color endCardPetal3 = Color(0xFFF7C6A8);
+  static const Color endCardPetal4 = Color(0xFFFBE3D3);
 }

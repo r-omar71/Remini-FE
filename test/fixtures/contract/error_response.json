@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "patient_not_found",
+    "message": "Patient not found"
+  }
+}

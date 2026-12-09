@@ -9,6 +9,7 @@ numbered in order. These double as material for the report (Chapter 4/5 justific
 | [0002](0002-on-device-emotion-analysis.md) | Face and emotion analysis runs on the tablet | Accepted |
 | [0003](0003-mediapipe-face-landmarker.md) | Track faces with MediaPipe Face Landmarker | Accepted |
 | [0004](0004-separate-frontend-backend-repos.md) | Separate repositories for the app and the backend | Accepted |
+| [0005](0005-connect-app-to-backend.md) | Connect the app to the back end through the contract | Proposed |
 
 ## Adding one
 

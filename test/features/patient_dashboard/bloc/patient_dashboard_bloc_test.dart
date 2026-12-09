@@ -9,7 +9,7 @@ import '../../../helpers/pump_app.dart';
 void main() {
   group('PatientDashboardBloc', () {
     blocTest<PatientDashboardBloc, PatientDashboardState>(
-      'loads the patient, caregiver, memory bank and sessions',
+      'loads the patient, memory bank and sessions (no GET /me)',
       build: () => PatientDashboardBloc(testPatientRepository()),
       act: (bloc) => bloc.add(const PatientDashboardStarted()),
       expect: () => [
@@ -20,8 +20,7 @@ void main() {
         ),
         isA<PatientDashboardState>()
             .having((s) => s.status, 'status', PatientDashboardStatus.success)
-            .having((s) => s.patient?.name, 'name', 'Fatimah Ahmed')
-            .having((s) => s.caregiver?.initials, 'initials', 'NA')
+            .having((s) => s.patient?.name, 'name', 'فاطمة')
             .having((s) => s.memoryBankSize, 'memoryBankSize', 12)
             .having((s) => s.recentSessions.length, 'recent', 3),
       ],
@@ -29,8 +28,10 @@ void main() {
 
     blocTest<PatientDashboardBloc, PatientDashboardState>(
       'fails with the backend error code for an unknown patient',
-      build: () =>
-          PatientDashboardBloc(testPatientRepository(), patientId: 'nobody'),
+      build: () => PatientDashboardBloc(
+        testPatientRepository(),
+        patientId: '00000000-0000-4000-8000-00000000dead',
+      ),
       act: (bloc) => bloc.add(const PatientDashboardStarted()),
       expect: () => [
         isA<PatientDashboardState>().having(

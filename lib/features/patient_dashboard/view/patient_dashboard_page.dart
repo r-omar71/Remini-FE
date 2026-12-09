@@ -14,7 +14,8 @@ import 'package:remini/features/patient_dashboard/widgets/patient_greeting.dart'
 import 'package:remini/features/patient_dashboard/widgets/recent_sessions_card.dart';
 import 'package:remini/features/patient_dashboard/widgets/start_session_card.dart';
 import 'package:remini/features/patient_dashboard/widgets/trend_chart_card.dart';
-import 'package:remini/features/session/view/run_session_page.dart';
+import 'package:remini/features/session/repository/session_repository.dart';
+import 'package:remini/features/session/view/camera_check_page.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
 /// The patient dashboard: the caregiver's start screen.
@@ -26,9 +27,10 @@ class PatientDashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          PatientDashboardBloc(context.read<PatientRepository>())
-            ..add(const PatientDashboardStarted()),
+      create: (context) => PatientDashboardBloc(
+        context.read<PatientRepository>(),
+        sessionsChanged: context.read<SessionRepository>().saved,
+      )..add(const PatientDashboardStarted()),
       child: const PatientDashboardView(),
     );
   }
@@ -94,7 +96,9 @@ class _Dashboard extends StatelessWidget {
         );
         final start = StartSessionCard(
           size: size,
-          onStart: () => context.push(RunSessionPage.routePath),
+          // Camera check first, then the session. The bloc reloads by itself
+          // once the new session is saved.
+          onStart: () => context.push<void>(CameraCheckPage.routePath),
           // Sessions are tablet-only. A phone is told by its shorter side, so
           // it stays locked when turned sideways too.
           tabletOnly: MediaQuery.sizeOf(context).shortestSide < 600,
@@ -146,7 +150,6 @@ class _Dashboard extends StatelessWidget {
                     0,
                     DashboardHeader(
                       size: size,
-                      caregiver: state.caregiver,
                       onNotificationsPressed: () => _comingSoon(context),
                     ),
                   ),

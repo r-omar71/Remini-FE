@@ -3,6 +3,7 @@ import 'package:remini/core/orientation/screen_orientation.dart';
 import 'package:remini/features/patient_dashboard/view/all_sessions_page.dart';
 import 'package:remini/features/patient_dashboard/view/patient_dashboard_page.dart';
 import 'package:remini/features/patient_dashboard/view/session_details_page.dart';
+import 'package:remini/features/session/view/camera_check_page.dart';
 import 'package:remini/features/session/view/run_session_page.dart';
 
 /// All screens and their paths. Add new routes here.
@@ -23,7 +24,12 @@ GoRouter createRouter() => GoRouter(
         sessionId: state.pathParameters[SessionDetailsPage.idParam]!,
       ),
     ),
-    // The only screen locked to landscape.
+    // The session screens are tablet only and always landscape.
+    GoRoute(
+      path: CameraCheckPage.routePath,
+      builder: (context, state) =>
+          const LandscapeOnly(child: CameraCheckPage()),
+    ),
     GoRoute(
       path: RunSessionPage.routePath,
       builder: (context, state) => const LandscapeOnly(child: RunSessionPage()),
