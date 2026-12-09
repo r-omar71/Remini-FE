@@ -7,6 +7,7 @@ import 'package:remini/core/theme/app_theme.dart';
 import 'package:remini/features/patient_dashboard/repository/patient_repository.dart';
 import 'package:remini/features/session/repository/camera_service.dart';
 import 'package:remini/features/session/repository/session_repository.dart';
+import 'package:remini/features/splash/view/splash_gate.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
 class ReminiApp extends StatefulWidget {
@@ -15,6 +16,7 @@ class ReminiApp extends StatefulWidget {
     required this.sessionRepository,
     required this.cameraService,
     this.locale,
+    this.showSplash = true,
     super.key,
   });
 
@@ -24,6 +26,9 @@ class ReminiApp extends StatefulWidget {
 
   /// Starting language; `null` follows the device.
   final Locale? locale;
+
+  /// Plays the launch animation over the first screen.
+  final bool showSplash;
 
   @override
   State<ReminiApp> createState() => _ReminiAppState();
@@ -57,6 +62,9 @@ class _ReminiAppState extends State<ReminiApp> {
             theme: AppTheme.light(),
             themeMode: ThemeMode.light,
             routerConfig: _router,
+            builder: widget.showSplash
+                ? (context, child) => SplashGate(child: child!)
+                : null,
             // null = the device language decides English or Arabic. Arabic
             // switches the whole layout to right-to-left automatically.
             locale: locale,

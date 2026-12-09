@@ -12,6 +12,7 @@ void main() {
         patientRepository: testPatientRepository(),
         sessionRepository: SessionRepository(testApi()),
         cameraService: testCamera(),
+        showSplash: false,
       ),
     );
     await tester.pumpAndSettle();

@@ -46,6 +46,11 @@ flutter:
     - assets/models/ # exported .tflite models go here
     - assets/images/ # logo and other app images
     - assets/mediapipe/ # written by `dart run mediapipe_core:bundle_models`
+    - assets/splash/ # logo distance field for the launch animation
+
+  # Compiled at build time; drawn by lib/features/splash.
+  shaders:
+    - shaders/splash_logo.frag
 
   # Thmanyah Sans covers both Arabic and English.
   fonts:
@@ -75,13 +80,15 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   min_sdk_android: 21
 
+# The native launch screen is plain lilac: the Flutter launch animation
+# (lib/features/splash) starts on the same colour and draws the logo itself.
+# Android 12+ always shows an icon, so it gets a transparent one.
 flutter_native_splash:
-  color: "#5B3E96"
-  image: assets/branding/splash.png
+  color: "#EEE8F8"
   android_12:
-    color: "#5B3E96"
-    icon_background_color: "#5B3E96"
-    image: assets/branding/splash_android12.png
+    color: "#EEE8F8"
+    icon_background_color: "#EEE8F8"
+    image: assets/branding/splash_blank.png
   fullscreen: false
 
 # Which MediaPipe tasks and models to bundle into the app. After changing the

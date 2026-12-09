@@ -29,6 +29,7 @@ void main() {
           patientRepository: testPatientRepository(api),
           sessionRepository: SessionRepository(api),
           cameraService: testCamera(),
+          showSplash: false,
           locale: locale,
         ),
       );
