@@ -2,7 +2,13 @@ import 'dart:async';
 
 import 'package:camera/camera.dart' show CameraController, CameraPreview;
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, ValueListenable, ValueNotifier, defaultTargetPlatform;
+    show
+        TargetPlatform,
+        ValueListenable,
+        ValueNotifier,
+        debugPrint,
+        defaultTargetPlatform,
+        kDebugMode;
 import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/features/face_tracking/data/face_tracker.dart';
@@ -178,7 +184,16 @@ class FaceTrackingCameraService implements CameraService {
               pitch: face.headPose?.pitch,
             ),
     );
-    if (label != null && !_reactions.isClosed) _reactions.add(label);
+    if (label == null || _reactions.isClosed) return;
+    if (kDebugMode) {
+      // For tuning SmileRuleConfig on the tablet; debug builds only, and
+      // only to the local console.
+      debugPrint(
+        'Remini smile: ${label.code} '
+        '(smoothed score ${_smileRule.smoothedScore?.toStringAsFixed(2)})',
+      );
+    }
+    _reactions.add(label);
   }
 
   void _onFrameError(Object error, StackTrace stackTrace) {
