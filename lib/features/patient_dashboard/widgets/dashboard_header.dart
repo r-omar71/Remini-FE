@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/app/locale_cubit.dart';
 import 'package:remini/core/config/app_config.dart';
 import 'package:remini/core/layout/breakpoints.dart';
 import 'package:remini/core/theme/app_colors.dart';
+import 'package:remini/core/widgets/app_reveal.dart';
 import 'package:remini/l10n/generated/app_localizations.dart';
 
 /// Logo, language switch, notifications and the caregiver chip.
@@ -53,10 +56,13 @@ class _Brand extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Image.asset(
-          'assets/images/remi_mark.png',
-          height: 30,
-          excludeFromSemantics: true,
+        LogoRollIn(
+          size: 30,
+          child: Image.asset(
+            'assets/images/remi_mark.png',
+            height: 30,
+            excludeFromSemantics: true,
+          ),
         ),
         const SizedBox(width: 10),
         // The brand name is never translated.
@@ -70,6 +76,80 @@ class _Brand extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Rolls [child] (the logo) in from the edge of the screen on its side, the
+/// way the splash logo rolled out, and stops in its place. Waits for the
+/// splash to step aside ([AppReveal]); plays once per screen.
+class LogoRollIn extends StatefulWidget {
+  const LogoRollIn({
+    required this.child,
+    required this.size,
+    this.duration = const Duration(milliseconds: 900),
+    super.key,
+  });
+
+  final Widget child;
+
+  /// The logo's width: it turns by the distance rolled over its radius.
+  final double size;
+  final Duration duration;
+
+  @override
+  State<LogoRollIn> createState() => _LogoRollInState();
+}
+
+class _LogoRollInState extends State<LogoRollIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
+
+  /// How far off its place it starts: past the edge of the screen.
+  double _distance = 160;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_controller.isAnimating || _controller.isCompleted) return;
+    if (!AppReveal.of(context)) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+      return;
+    }
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box != null && box.hasSize) {
+      final x = box.localToGlobal(Offset.zero).dx;
+      final screen = MediaQuery.sizeOf(context).width;
+      _distance = (rtl ? screen - x : x + widget.size) + 16;
+    }
+    unawaited(_controller.forward());
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(_controller.value);
+        final dx = (rtl ? 1 : -1) * _distance * (1 - t);
+        return Transform.translate(
+          offset: Offset(dx, 0),
+          child: Transform.rotate(angle: dx / (widget.size / 2), child: child),
+        );
+      },
+      child: widget.child,
     );
   }
 }
