@@ -98,16 +98,25 @@ class SessionRecord extends Equatable {
 
   /// How many photos got [label] as their one reaction. Photos with no
   /// reaction count for no label (only in [shownPhotos]), as on the server.
-  int count(ReactionLabel label) =>
-      shownPhotos.where((p) => p.reaction?.label == label).length;
+  int count(ReactionLabel label) => countOf(shownPhotos, label);
 
   /// The server's `percent_positive`: positive ÷ (positive + neutral +
   /// negative) × 100, rounded; unknown and photos with no reaction left
   /// out; 0 when there is nothing to count.
-  int get percentPositive {
-    final positive = count(ReactionLabel.positive);
+  int get percentPositive => percentPositiveOf(shownPhotos);
+
+  /// [count] for any list of photos, such as a session still running.
+  static int countOf(List<ShownPhoto> photos, ReactionLabel label) =>
+      photos.where((p) => p.reaction?.label == label).length;
+
+  /// [percentPositive] for any list of photos, such as a session still
+  /// running.
+  static int percentPositiveOf(List<ShownPhoto> photos) {
+    final positive = countOf(photos, ReactionLabel.positive);
     final read =
-        positive + count(ReactionLabel.neutral) + count(ReactionLabel.negative);
+        positive +
+        countOf(photos, ReactionLabel.neutral) +
+        countOf(photos, ReactionLabel.negative);
     if (read == 0) return 0;
     return (positive * 100 / read).round();
   }

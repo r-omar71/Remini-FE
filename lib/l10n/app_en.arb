@@ -234,5 +234,47 @@
   "sessionLeaveUnsavedBody": "This session hasn't been saved. If you leave now, it will be lost.",
   "sessionLeaveUnsavedStay": "Stay",
   "sessionLeaveUnsavedLeave": "Leave",
-  "sessionNoPhotos": "There are no approved photos for a session yet."
+  "sessionNoPhotos": "There are no approved photos for a session yet.",
+  "sessionSwapView": "Swap the photo and the camera view",
+  "analyticsTitle": "Reaction reader",
+  "analyticsSmileScore": "SMILE SCORE",
+  "analyticsReadable": "Reading the face",
+  "analyticsNoFace": "No face in view",
+  "analyticsHeadTurned": "Head turned away",
+  "analyticsThisPhoto": "THIS PHOTO · {current} OF {total}",
+  "@analyticsThisPhoto": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsUnknown": "Unknown",
+  "analyticsNoReadingsYet": "No readings yet",
+  "analyticsWillBeSaved": "Saved for this photo: {label}",
+  "@analyticsWillBeSaved": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsSession": "SESSION SO FAR",
+  "analyticsSessionSoFar": "{percent}% positive · photo {current} of {total}",
+  "@analyticsSessionSoFar": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

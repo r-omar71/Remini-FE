@@ -7,6 +7,7 @@ import 'package:remini/features/patient_dashboard/repository/patient_repository.
 import 'package:remini/features/session/bloc/run_session_bloc.dart';
 import 'package:remini/features/session/repository/camera_service.dart';
 import 'package:remini/features/session/repository/session_repository.dart';
+import 'package:remini/features/session/widgets/reaction_analytics_panel.dart';
 import 'package:remini/features/session/widgets/session_hud.dart';
 import 'package:remini/features/session/widgets/session_overlays.dart';
 import 'package:remini/features/session/widgets/session_photo_view.dart';
@@ -213,18 +214,41 @@ class _Session extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: () => bloc.add(const RunSessionControlsToggled()),
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 700),
-            child: SessionPhotoView(
-              key: ValueKey(state.currentIndex),
-              photo: photo,
-              index: state.currentIndex,
-            ),
+            duration: const Duration(milliseconds: 300),
+            child: state.showsCameraLarge
+                ? const SessionCameraView(key: ValueKey('camera'))
+                : AnimatedSwitcher(
+                    key: const ValueKey('photo'),
+                    duration: const Duration(milliseconds: 700),
+                    child: SessionPhotoView(
+                      key: ValueKey(state.currentIndex),
+                      photo: photo,
+                      index: state.currentIndex,
+                    ),
+                  ),
           ),
         ),
         PositionedDirectional(
           top: 28,
           start: 40,
-          child: fade(CameraMiniCard(state: state)),
+          child: fade(
+            CameraMiniCard(
+              state: state,
+              onTap: () => bloc.add(const RunSessionViewSwapped()),
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          top: 28,
+          end: 40,
+          child: IgnorePointer(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: state.showsCameraLarge
+                  ? ReactionAnalyticsPanel(state: state)
+                  : const SizedBox.shrink(),
+            ),
+          ),
         ),
         PositionedDirectional(
           bottom: 36,
