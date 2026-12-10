@@ -44,6 +44,10 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
       (event, emit) =>
           emit(state.copyWith(controlsVisible: !state.controlsVisible)),
     );
+    on<RunSessionViewSwapped>(
+      (event, emit) =>
+          emit(state.copyWith(cameraFocused: !state.cameraFocused)),
+    );
     on<RunSessionPausePressed>(_onPausePressed);
     on<RunSessionResumePressed>(_onResumePressed);
     on<RunSessionEndPressed>(_onEndPressed);

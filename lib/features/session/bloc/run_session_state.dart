@@ -28,6 +28,7 @@ final class RunSessionState extends Equatable {
     this.camera = const CameraReading.none(),
     this.cameraFailure,
     this.controlsVisible = true,
+    this.cameraFocused = false,
     this.startTime,
     this.record,
     this.saveStatus = SaveStatus.idle,
@@ -55,6 +56,15 @@ final class RunSessionState extends Equatable {
   /// photos carry on, but no reactions are read until it's back.
   final CameraFailure? cameraFailure;
   final bool controlsVisible;
+
+  /// Whether the live camera and the reaction analytics fill the screen,
+  /// with the photo in the corner card instead. For showing the jury how
+  /// reactions are read; the patient-facing view is the photo.
+  final bool cameraFocused;
+
+  /// Whether the camera view is actually the big one: it falls back to the
+  /// photo while the camera isn't working.
+  bool get showsCameraLarge => cameraFocused && cameraFailure == null;
   final DateTime? startTime;
 
   /// The finished session, once [phase] is finished.
@@ -98,6 +108,7 @@ final class RunSessionState extends Equatable {
     CameraFailure? cameraFailure,
     bool clearCameraFailure = false,
     bool? controlsVisible,
+    bool? cameraFocused,
     DateTime? startTime,
     SessionRecord? record,
     SaveStatus? saveStatus,
@@ -115,6 +126,7 @@ final class RunSessionState extends Equatable {
         ? null
         : cameraFailure ?? this.cameraFailure,
     controlsVisible: controlsVisible ?? this.controlsVisible,
+    cameraFocused: cameraFocused ?? this.cameraFocused,
     startTime: startTime ?? this.startTime,
     record: record ?? this.record,
     saveStatus: saveStatus ?? this.saveStatus,
@@ -133,6 +145,7 @@ final class RunSessionState extends Equatable {
     camera,
     cameraFailure,
     controlsVisible,
+    cameraFocused,
     startTime,
     record,
     saveStatus,

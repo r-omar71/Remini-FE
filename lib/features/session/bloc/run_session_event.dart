@@ -42,6 +42,11 @@ final class RunSessionControlsToggled extends RunSessionEvent {
   const RunSessionControlsToggled();
 }
 
+/// The corner card was tapped: swap the photo and the live camera view.
+final class RunSessionViewSwapped extends RunSessionEvent {
+  const RunSessionViewSwapped();
+}
+
 final class RunSessionPausePressed extends RunSessionEvent {
   const RunSessionPausePressed();
 }

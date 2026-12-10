@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:remini/features/patient_dashboard/models/reaction_label.dart';
+import 'package:remini/features/session/models/live_smile.dart';
 
 /// The numbers behind the smile rule (ARP-84, docs/decisions/0006).
 ///
@@ -150,6 +151,11 @@ class SmileRule {
   /// Whether the latest usable frame counted as smiling.
   bool get isSmiling => _smiling;
 
+  /// Whether the latest frame could be read, and if not, why. `null` before
+  /// the first frame.
+  FaceReadability? get lastReadability => _lastReadability;
+  FaceReadability? _lastReadability;
+
   /// Takes one frame, captured at [at]. [face] is `null` when no face was
   /// found. Returns a label when this frame closes a reading interval (the
   /// label covers the frames before it), otherwise `null`.
@@ -177,6 +183,7 @@ class SmileRule {
     _lastUsableAt = null;
     _smoothed = null;
     _smiling = false;
+    _lastReadability = null;
   }
 
   void _startWindow(DateTime at) {
@@ -187,6 +194,11 @@ class SmileRule {
   }
 
   void _observe(DateTime at, SmileInput? face) {
+    _lastReadability = face == null
+        ? FaceReadability.noFace
+        : _usable(face)
+        ? FaceReadability.readable
+        : FaceReadability.headTurned;
     if (face == null || !_usable(face)) {
       // The average and the smiling state are kept, so a face lost for a
       // frame or two carries on where it was.

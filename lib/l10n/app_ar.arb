@@ -94,5 +94,16 @@
   "sessionLeaveUnsavedBody": "لم تُحفظ هذه الجلسة بعد. إذا غادرت الآن فستفقدها.",
   "sessionLeaveUnsavedStay": "البقاء",
   "sessionLeaveUnsavedLeave": "مغادرة",
-  "sessionNoPhotos": "لا توجد صور معتمدة للجلسة بعد."
+  "sessionNoPhotos": "لا توجد صور معتمدة للجلسة بعد.",
+  "sessionSwapView": "التبديل بين الصورة والكاميرا",
+  "analyticsTitle": "قارئ التفاعل",
+  "analyticsSmileScore": "درجة الابتسامة",
+  "analyticsNoFace": "لا يظهر وجه",
+  "analyticsHeadTurned": "الرأس ملتفت بعيدًا",
+  "analyticsUnknown": "غير معروف",
+  "analyticsNoReadingsYet": "لم يُحفظ شيء لهذه الصورة بعد",
+  "analyticsWillBeSaved": "سيُحفظ لهذه الصورة: {label}",
+  "analyticsSession": "الجلسة حتى الآن",
+  "analyticsSessionSoFar": "{percent}٪ إيجابي · الصورة {current} من {total}",
+  "analyticsNow": "الآن"
 }

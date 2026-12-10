@@ -4,6 +4,7 @@ import 'package:remini/app/app.dart';
 import 'package:remini/features/session/repository/session_repository.dart';
 import 'package:remini/features/session/view/camera_check_page.dart';
 import 'package:remini/features/session/view/run_session_page.dart';
+import 'package:remini/features/session/widgets/reaction_analytics_panel.dart';
 import 'package:remini/features/session/widgets/session_hud.dart';
 
 import '../../helpers/pump_app.dart';
@@ -53,6 +54,19 @@ void main() {
       expect(find.byType(RunSessionPage), findsOneWidget);
       expect(find.byType(SessionControls), findsOneWidget);
       expect(tester.takeException(), isNull);
+
+      // Tapping the corner card puts the camera and the analytics on the
+      // big screen, and tapping it again brings the photo back.
+      expect(find.byType(ReactionAnalyticsPanel), findsNothing);
+      await tester.tap(find.byType(CameraMiniCard));
+      await wait(tester);
+      expect(find.byType(ReactionAnalyticsPanel), findsOneWidget);
+      expect(find.byType(SessionCameraView), findsOneWidget);
+      expect(find.text(en ? 'RIGHT NOW' : 'الآن'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byType(CameraMiniCard));
+      await wait(tester);
+      expect(find.byType(ReactionAnalyticsPanel), findsNothing);
 
       // Pause, resume, then end early.
       await tester.tap(find.byIcon(Icons.pause_rounded));

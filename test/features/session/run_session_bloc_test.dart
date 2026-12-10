@@ -155,6 +155,25 @@ void main() {
       }();
     });
 
+    test('tapping the corner card swaps the photo and the camera', () async {
+      bloc.add(const RunSessionStarted());
+      await pumpEventQueue();
+      expect(bloc.state.showsCameraLarge, isFalse);
+      bloc.add(const RunSessionViewSwapped());
+      await pumpEventQueue();
+      expect(bloc.state.showsCameraLarge, isTrue);
+
+      // A camera that stops falls back to the photo.
+      camera.simulateFailure();
+      await pumpEventQueue();
+      expect(bloc.state.cameraFocused, isTrue);
+      expect(bloc.state.showsCameraLarge, isFalse);
+
+      bloc.add(const RunSessionViewSwapped());
+      await pumpEventQueue();
+      expect(bloc.state.cameraFocused, isFalse);
+    });
+
     test('the session goes on when the camera fails to start', () async {
       camera.failOnStart = CameraFailure.permissionDenied;
       bloc.add(const RunSessionStarted());

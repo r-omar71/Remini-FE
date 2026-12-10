@@ -9,6 +9,8 @@ import 'package:remini/features/patient_dashboard/models/reaction_label.dart';
 import 'package:remini/features/session/bloc/camera_check_bloc.dart';
 import 'package:remini/features/session/bloc/run_session_bloc.dart';
 import 'package:remini/features/session/models/camera_reading.dart';
+import 'package:remini/features/session/models/live_smile.dart';
+import 'package:remini/features/session/models/smile_rule.dart';
 import 'package:remini/features/session/repository/camera_service.dart';
 import 'package:remini/features/session/repository/face_tracking_camera_service.dart';
 import 'package:remini/features/session/repository/session_repository.dart';
@@ -241,6 +243,34 @@ void main() {
       await camera.start(user);
       await sendRange(40, 61, (i) => frameAt(i, smile: 0.05));
       expect(labels, [ReactionLabel.neutral]);
+    });
+
+    test('shows the live smile score every frame, none when off', () async {
+      final user = Object();
+      expect(camera.liveSmile.value, isNull);
+      await camera.start(user);
+      await send([frameAt(0, smile: 0.8)]);
+      final live = camera.liveSmile.value!;
+      expect(live.readability, FaceReadability.readable);
+      expect(live.score, closeTo(0.8, 1e-9));
+      expect(live.label, ReactionLabel.positive);
+      expect(live.smileOn, SmileRuleConfig.standard.smileOn);
+      expect(live.smileOff, SmileRuleConfig.standard.smileOff);
+
+      await send([
+        frameAt(
+          1,
+          smile: 0.8,
+          pose: const HeadPose(yaw: 60, pitch: 0, roll: 0),
+        ),
+      ]);
+      expect(camera.liveSmile.value!.readability, FaceReadability.headTurned);
+      expect(camera.liveSmile.value!.label, ReactionLabel.unknown);
+      await send([frameAt(2, face: false)]);
+      expect(camera.liveSmile.value!.readability, FaceReadability.noFace);
+
+      await camera.stop(user);
+      expect(camera.liveSmile.value, isNull);
     });
 
     test('a tracker that stopped by itself drops the half reading', () async {

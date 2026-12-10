@@ -16,6 +16,7 @@ import 'package:remini/features/face_tracking/domain/face_tracking_frame.dart';
 import 'package:remini/features/face_tracking/domain/preview_rotation.dart';
 import 'package:remini/features/patient_dashboard/models/reaction_label.dart';
 import 'package:remini/features/session/models/camera_reading.dart';
+import 'package:remini/features/session/models/live_smile.dart';
 import 'package:remini/features/session/models/smile_rule.dart';
 import 'package:remini/features/session/repository/camera_service.dart';
 import 'package:remini/features/session/repository/face_framing.dart';
@@ -74,6 +75,8 @@ class FaceTrackingCameraService implements CameraService {
   /// every frame (not settled like [readings]), so the mesh follows the face.
   final _meshFrame = ValueNotifier<FaceMeshFrame?>(null);
 
+  final _liveSmile = ValueNotifier<LiveSmile?>(null);
+
   @override
   String get modelVersion => smileModelVersion;
 
@@ -85,6 +88,9 @@ class FaceTrackingCameraService implements CameraService {
 
   @override
   Stream<ReactionLabel> get reactions => _reactions.stream;
+
+  @override
+  ValueListenable<LiveSmile?> get liveSmile => _liveSmile;
 
   @override
   Future<void> start(Object user) async {
@@ -135,6 +141,7 @@ class FaceTrackingCameraService implements CameraService {
         await _tracker.stop();
         _layout.value = null;
         _meshFrame.value = null;
+        _liveSmile.value = null;
       }
     });
     // Later steps run even if this one failed.
@@ -184,6 +191,13 @@ class FaceTrackingCameraService implements CameraService {
               pitch: face.headPose?.pitch,
             ),
     );
+    _liveSmile.value = LiveSmile(
+      score: _smileRule.smoothedScore,
+      readability: _smileRule.lastReadability ?? FaceReadability.noFace,
+      isSmiling: _smileRule.isSmiling,
+      smileOn: _smileRule.config.smileOn,
+      smileOff: _smileRule.config.smileOff,
+    );
     if (label == null || _reactions.isClosed) return;
     if (kDebugMode) {
       // For tuning SmileRuleConfig on the tablet; debug builds only, and
@@ -206,6 +220,7 @@ class FaceTrackingCameraService implements CameraService {
     _smileRule.reset();
     _layout.value = null;
     _meshFrame.value = null;
+    _liveSmile.value = null;
     _readings.addError(
       CameraServiceException(_failureOf(error), error.details),
       stackTrace,
@@ -261,6 +276,7 @@ class FaceTrackingCameraService implements CameraService {
     await _tracker.dispose();
     _layout.dispose();
     _meshFrame.dispose();
+    _liveSmile.dispose();
     await _readings.close();
     await _reactions.close();
   }
