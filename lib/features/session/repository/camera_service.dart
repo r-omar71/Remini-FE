@@ -31,11 +31,11 @@ class CameraServiceException implements Exception {
 
 /// The tablet's front camera, face tracking and reaction reader.
 ///
-/// This is the one place to swap when the camera work is ready:
-/// `FakeCameraService` today, then a service built on the face tracking
-/// module's `FaceTracker` (MediaPipe Face Landmarker, ARP-96) and the smile
-/// rule / emotion model (ARP-84). Screens and blocs only talk to this
-/// interface.
+/// This is the one place to swap between cameras: `FaceTrackingCameraService`
+/// (the face tracking module's `FaceTracker`, MediaPipe Face Landmarker,
+/// ARP-96, plus the smile rule, ARP-84) or the pretend `FakeCameraService`.
+/// The emotion model will replace the smile rule behind the same interface.
+/// Screens and blocs only talk to this interface.
 ///
 /// Everything runs on the tablet. Only reaction labels leave it, never
 /// camera images (NFR-4).
@@ -69,7 +69,14 @@ abstract interface class CameraService {
   /// and [start] must be called again; any other error affects one reading.
   Stream<CameraReading> get readings;
 
-  /// One label each time the reader decides how the patient is reacting.
+  /// One label each time the reader decides how the patient is reacting:
+  /// every few seconds while the camera is on (the real camera every
+  /// `SmileRuleConfig.readingInterval`), none while it is off. `unknown`
+  /// means no usable face for most of that time. The session keeps every
+  /// label read while a photo is on screen and saves the most frequent one.
+  ///
+  /// A broadcast stream with no errors: camera failures arrive on
+  /// [readings].
   Stream<ReactionLabel> get reactions;
 
   /// The live camera picture, fitted to fill a 4:3 box and mirrored like a

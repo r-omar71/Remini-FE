@@ -161,10 +161,14 @@ MediaPipe Face Landmarker. Screens never use it directly: they talk to `CameraSe
 (`features/session/repository/camera_service.dart`), which has two versions:
 
 - `FaceTrackingCameraService`: the real one. Wraps `FaceTracker`, works out "face in the
-  oval" with `FaceFraming` (the same oval the screen draws, `FaceGuide.ovalIn`) and
-  supplies the live preview.
+  oval" with `FaceFraming` (the same oval the screen draws, `FaceGuide.ovalIn`),
+  supplies the live preview, and reads reactions with the smile rule.
 - `FakeCameraService`: pretend camera for tests and emulators (`FAKE_CAMERA=true`).
 
-Reactions aren't read yet. When the smile rule / emotion model (ARP-84) is ready, it
-reads each face's expression values inside `FaceTrackingCameraService` and adds labels
-to its `reactions` stream; no screen or bloc changes.
+Reactions come from the **smile rule** (`session/models/smile_rule.dart`, ARP-84,
+[ADR 0006](decisions/0006-smile-rule.md)): every 2 s it labels the frames in between as
+`positive` (smiling), `neutral` (face, no smile) or `unknown` (no usable face), from
+MediaPipe's `mouthSmileLeft` / `mouthSmileRight` and the head pose, and saves them as
+`smile-v1`. The session saves the most frequent label per photo. Its thresholds are in
+`SmileRuleConfig` and still need tuning on the iPad. The emotion model will replace it
+behind the same `reactions` stream; no screen or bloc changes.

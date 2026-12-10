@@ -10,6 +10,7 @@ numbered in order. These double as material for the report (Chapter 4/5 justific
 | [0003](0003-mediapipe-face-landmarker.md) | Track faces with MediaPipe Face Landmarker | Accepted |
 | [0004](0004-separate-frontend-backend-repos.md) | Separate repositories for the app and the backend | Accepted |
 | [0005](0005-connect-app-to-backend.md) | Connect the app to the back end through the contract | Proposed |
+| [0006](0006-smile-rule.md) | Read reactions with a smile rule on MediaPipe's blendshapes | Proposed |
 
 ## Adding one
 

@@ -34,8 +34,9 @@ and screens reach it only through `CameraService`
 
 - Don't open the camera yourself or use the `camera` package in a screen. Ask
   `CameraService` (see how the camera check and the session do it).
-- Reactions aren't read yet (the smile rule / emotion model comes later). Until then the
-  real camera sends none.
+- Reactions are read by the smile rule (smiling = positive, face without a smile =
+  neutral, no face = unknown; see [decision 0006](docs/decisions/0006-smile-rule.md)).
+  Its thresholds still need tuning on the iPad.
 - On an emulator, or to get made-up reactions, use the pretend camera:
   `flutter run --dart-define=FAKE_CAMERA=true`.
 

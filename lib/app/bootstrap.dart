@@ -38,8 +38,8 @@ Future<void> bootstrap() async {
   }
 
   // The camera: MediaPipe face tracking on the tablet's front camera
-  // (ARP-96). Reactions come later, with the smile rule / emotion model
-  // (ARP-84). `--dart-define=FAKE_CAMERA=true` uses the pretend camera
+  // (ARP-96), with reactions read by the smile rule (ARP-84).
+  // `--dart-define=FAKE_CAMERA=true` uses the pretend camera
   // instead, which passes the checks and reads made-up reactions.
   final CameraService camera = AppConfig.fakeCamera
       ? FakeCameraService()

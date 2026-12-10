@@ -1,14 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remini/features/face_tracking/data/face_tracker.dart';
+import 'package:remini/features/face_tracking/domain/face_observation.dart';
 import 'package:remini/features/face_tracking/domain/face_tracking_frame.dart';
+import 'package:remini/features/patient_dashboard/models/reaction_label.dart';
 import 'package:remini/features/session/bloc/camera_check_bloc.dart';
+import 'package:remini/features/session/bloc/run_session_bloc.dart';
 import 'package:remini/features/session/models/camera_reading.dart';
 import 'package:remini/features/session/repository/camera_service.dart';
 import 'package:remini/features/session/repository/face_tracking_camera_service.dart';
+import 'package:remini/features/session/repository/session_repository.dart';
 
 import '../../helpers/fake_face_tracker.dart';
 import '../../helpers/fixtures.dart';
+import '../../helpers/pump_app.dart';
 
 void main() {
   late FakeFaceTracker tracker;
@@ -134,5 +141,157 @@ void main() {
     expect(bloc.state.canStart, isFalse);
     await send([centred, centred, centred]);
     expect(bloc.state.canStart, isTrue);
+  });
+
+  group('reactions (smile rule)', () {
+    final t0 = DateTime.utc(2026, 12, 10, 10);
+    const frameGap = Duration(milliseconds: 100); // 10 frames a second.
+
+    FaceTrackingFrame frameAt(
+      int i, {
+      double? smile,
+      HeadPose? pose,
+      bool face = true,
+      bool held = false,
+    }) {
+      final frame = fakeFrame(
+        capturedAt: t0.add(frameGap * i),
+        faces: face
+            ? [
+                fakeFace(
+                  expressions: smile == null
+                      ? const {}
+                      : {'mouthSmileLeft': smile, 'mouthSmileRight': smile},
+                  headPose: pose,
+                ),
+              ]
+            : const [],
+      );
+      return held ? frame.copyWith(isHeld: true) : frame;
+    }
+
+    /// Sends frames [from] to [to] (exclusive), built by [build].
+    Future<void> sendRange(
+      int from,
+      int to,
+      FaceTrackingFrame Function(int i) build,
+    ) => send([for (var i = from; i < to; i++) build(i)]);
+
+    List<ReactionLabel> listen() {
+      final labels = <ReactionLabel>[];
+      final sub = camera.reactions.listen(labels.add);
+      addTearDown(sub.cancel);
+      return labels;
+    }
+
+    test('saves its labels as smile-v1', () {
+      expect(camera.modelVersion, 'smile-v1');
+    });
+
+    test('reads one label every two seconds of frames', () async {
+      final labels = listen();
+      await camera.start(Object());
+
+      // 0-2 s smiling, 2-4 s resting face, 4-6 s nobody in view.
+      await sendRange(0, 20, (i) => frameAt(i, smile: 0.8));
+      expect(labels, isEmpty);
+      await sendRange(20, 40, (i) => frameAt(i, smile: 0.05));
+      await sendRange(40, 61, (i) => frameAt(i, face: false));
+      expect(labels, [
+        ReactionLabel.positive,
+        ReactionLabel.neutral,
+        ReactionLabel.unknown,
+      ]);
+    });
+
+    test('a face turned away or without smile values is unknown', () async {
+      final labels = listen();
+      await camera.start(Object());
+      await sendRange(
+        0,
+        20,
+        (i) => frameAt(
+          i,
+          smile: 0.9,
+          pose: const HeadPose(yaw: 60, pitch: 0, roll: 0),
+        ),
+      );
+      await sendRange(20, 41, (i) => frameAt(i));
+      expect(labels, [ReactionLabel.unknown, ReactionLabel.unknown]);
+    });
+
+    test('a held frame (the engine lost the face) is not read', () async {
+      final labels = listen();
+      await camera.start(Object());
+      await sendRange(0, 21, (i) => frameAt(i, smile: 0.9, held: true));
+      expect(labels, [ReactionLabel.unknown]);
+    });
+
+    test('reads nothing while the camera is off, and starts afresh', () async {
+      final labels = listen();
+      final user = Object();
+      await camera.start(user);
+      await sendRange(0, 15, (i) => frameAt(i, smile: 0.9));
+      await camera.stop(user);
+      // Frames still arriving after the stop are ignored.
+      await sendRange(15, 40, (i) => frameAt(i, smile: 0.9));
+      expect(labels, isEmpty);
+
+      // The 1.5 s before the stop is not counted in the next reading.
+      await camera.start(user);
+      await sendRange(40, 61, (i) => frameAt(i, smile: 0.05));
+      expect(labels, [ReactionLabel.neutral]);
+    });
+
+    test('a tracker that stopped by itself drops the half reading', () async {
+      final labels = listen();
+      final sub = camera.readings.listen((_) {}, onError: (Object _) {});
+      addTearDown(sub.cancel);
+      final user = Object();
+      await camera.start(user);
+      await sendRange(0, 15, (i) => frameAt(i, smile: 0.9));
+      tracker.emitError(const FaceTrackerException(FaceTrackerFailure.unknown));
+      await pumpEventQueue();
+
+      await camera.start(user);
+      await sendRange(40, 61, (i) => frameAt(i, smile: 0.05));
+      expect(labels, [ReactionLabel.neutral]);
+    });
+
+    test('a session saves the smile rule\'s reactions', () async {
+      final api = testApi();
+      final ticks = StreamController<void>();
+      final bloc = RunSessionBloc(
+        sessions: SessionRepository(api),
+        patients: testPatientRepository(api),
+        camera: camera,
+        plannedDuration: const Duration(seconds: 24),
+        ticks: () => ticks.stream,
+      )..add(const RunSessionStarted());
+      addTearDown(() async {
+        await bloc.close();
+        await ticks.close();
+      });
+      await pumpEventQueue();
+      expect(bloc.state.phase, RunSessionPhase.running);
+
+      // Six seconds of smiling while the first photo is on screen.
+      await sendRange(0, 61, (i) => frameAt(i, smile: 0.8));
+      bloc
+        ..add(const RunSessionEndPressed())
+        ..add(const RunSessionEndConfirmed());
+      await pumpEventQueue();
+
+      final record = bloc.state.record!;
+      expect(record.modelVersion, 'smile-v1');
+      expect(record.shownPhotos.first.readings, hasLength(3));
+      expect(record.shownPhotos.first.reaction?.label, ReactionLabel.positive);
+      final json = record.toJson();
+      final memories = json['session_memories']! as List<Object?>;
+      expect(
+        (memories.first! as Map<String, Object?>)['reaction'],
+        containsPair('emotion_type', 'positive'),
+      );
+    });
   });
 }
