@@ -98,13 +98,12 @@
   "sessionSwapView": "التبديل بين الصورة والكاميرا",
   "analyticsTitle": "قارئ التفاعل",
   "analyticsSmileScore": "درجة الابتسامة",
-  "analyticsReadable": "جارٍ قراءة الوجه",
   "analyticsNoFace": "لا يظهر وجه",
   "analyticsHeadTurned": "الرأس ملتفت بعيدًا",
-  "analyticsThisPhoto": "هذه الصورة · {current} من {total}",
   "analyticsUnknown": "غير معروف",
-  "analyticsNoReadingsYet": "لا توجد قراءات بعد",
+  "analyticsNoReadingsYet": "لم يُحفظ شيء لهذه الصورة بعد",
   "analyticsWillBeSaved": "سيُحفظ لهذه الصورة: {label}",
   "analyticsSession": "الجلسة حتى الآن",
-  "analyticsSessionSoFar": "{percent}٪ إيجابي · الصورة {current} من {total}"
+  "analyticsSessionSoFar": "{percent}٪ إيجابي · الصورة {current} من {total}",
+  "analyticsNow": "الآن"
 }

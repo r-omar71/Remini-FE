@@ -62,10 +62,7 @@ void main() {
       await wait(tester);
       expect(find.byType(ReactionAnalyticsPanel), findsOneWidget);
       expect(find.byType(SessionCameraView), findsOneWidget);
-      expect(
-        find.text(en ? 'Reading the face' : 'جارٍ قراءة الوجه'),
-        findsOneWidget,
-      );
+      expect(find.text(en ? 'RIGHT NOW' : 'الآن'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.byType(CameraMiniCard));
       await wait(tester);

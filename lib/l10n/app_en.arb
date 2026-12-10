@@ -238,22 +238,10 @@
   "sessionSwapView": "Swap the photo and the camera view",
   "analyticsTitle": "Reaction reader",
   "analyticsSmileScore": "SMILE SCORE",
-  "analyticsReadable": "Reading the face",
   "analyticsNoFace": "No face in view",
   "analyticsHeadTurned": "Head turned away",
-  "analyticsThisPhoto": "THIS PHOTO · {current} OF {total}",
-  "@analyticsThisPhoto": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "analyticsUnknown": "Unknown",
-  "analyticsNoReadingsYet": "No readings yet",
+  "analyticsNoReadingsYet": "Nothing saved for this photo yet",
   "analyticsWillBeSaved": "Saved for this photo: {label}",
   "@analyticsWillBeSaved": {
     "placeholders": {
@@ -276,5 +264,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "analyticsNow": "RIGHT NOW"
 }

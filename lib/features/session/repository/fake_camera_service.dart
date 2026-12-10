@@ -113,13 +113,18 @@ class FakeCameraService implements CameraService {
     _liveSmile.value = _meter(score, FaceReadability.readable);
   }
 
-  static LiveSmile _meter(double? score, FaceReadability readability) =>
-      LiveSmile(
-        score: score,
-        readability: readability,
-        smileOn: 0.5,
-        smileOff: 0.3,
-      );
+  LiveSmile _meter(double? score, FaceReadability readability) {
+    // The same on/off switch as the smile rule.
+    final was = _liveSmile.value?.isSmiling ?? false;
+    final smiling = score != null && (was ? score >= 0.3 : score >= 0.5);
+    return LiveSmile(
+      score: score,
+      readability: readability,
+      isSmiling: smiling,
+      smileOn: 0.5,
+      smileOff: 0.3,
+    );
+  }
 
   @override
   Future<void> stop(Object user) async {

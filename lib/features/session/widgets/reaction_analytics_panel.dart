@@ -25,10 +25,9 @@ class SessionCameraView extends StatelessWidget {
 
 /// What the reaction reader is doing, next to the full-screen camera:
 ///
-/// 1. The live smile score with the smiling thresholds marked, and whether
-///    the face can be read right now.
-/// 2. The labels read for the photo on screen (the latest one ringed) and
-///    the one that will be saved for it.
+/// 1. The live smile score with the smiling thresholds marked.
+/// 2. The label for this moment (positive, neutral or unknown), changing
+///    as the face does, and the one that will be saved for the photo.
 /// 3. The session's percent positive so far.
 class ReactionAnalyticsPanel extends StatelessWidget {
   const ReactionAnalyticsPanel({required this.state, super.key});
@@ -79,10 +78,17 @@ class ReactionAnalyticsPanel extends StatelessWidget {
           const SizedBox(height: 16),
           ValueListenableBuilder(
             valueListenable: camera.liveSmile,
-            builder: (context, live, _) => _SmileMeter(live: live),
+            builder: (context, live, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _SmileMeter(live: live),
+                _divider,
+                _LiveLabel(live: live),
+              ],
+            ),
           ),
-          _divider,
-          _PhotoReadings(state: state),
+          const SizedBox(height: 10),
+          _SavedLine(state: state),
           _divider,
           _SectionLabel(l10n.analyticsSession),
           const SizedBox(height: 6),
@@ -132,7 +138,7 @@ class _SmileMeter extends StatelessWidget {
     final score = live?.score;
     final smileOn = live?.smileOn ?? 0.5;
     final smileOff = live?.smileOff ?? 0.3;
-    final above = score != null && score >= smileOn;
+    final above = live?.isSmiling ?? false;
     final fill = !readable
         ? Colors.white.withValues(alpha: 0.25)
         : above
@@ -227,96 +233,103 @@ class _SmileMeter extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: readable ? AppColors.lavender : AppColors.peach,
-                shape: BoxShape.circle,
-              ),
-              child: const SizedBox.square(dimension: 7),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              switch (live?.readability) {
-                FaceReadability.readable => l10n.analyticsReadable,
-                FaceReadability.headTurned => l10n.analyticsHeadTurned,
-                FaceReadability.noFace || null => l10n.analyticsNoFace,
-              },
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.8),
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }
 }
 
-/// How many times each label was read for the photo on screen, the latest
-/// reading ringed, and the label that will be saved for the photo.
-class _PhotoReadings extends StatelessWidget {
-  const _PhotoReadings({required this.state});
+/// The label for this moment, big, with why the face can't be read when
+/// it's unknown. Follows the face frame by frame.
+class _LiveLabel extends StatelessWidget {
+  const _LiveLabel({required this.live});
 
-  final RunSessionState state;
-
-  /// The labels the smile rule can give. Negative needs the emotion model.
-  static const _labels = [
-    ReactionLabel.positive,
-    ReactionLabel.neutral,
-    ReactionLabel.unknown,
-  ];
+  final LiveSmile? live;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final photo = state.shown.isEmpty ? null : state.shown.last;
-    final readings = photo?.readings ?? const [];
-    final latest = readings.isEmpty ? null : readings.last;
-    final saved = photo?.reaction?.label;
-    final counts = {
-      for (final label in _labels)
-        label: readings.where((r) => r.label == label).length,
+    final label = live?.label ?? ReactionLabel.unknown;
+    final color = switch (label) {
+      ReactionLabel.positive => AppColors.lavender,
+      ReactionLabel.neutral => AppColors.neutral,
+      ReactionLabel.negative => AppColors.peach,
+      ReactionLabel.unknown => AppColors.faintText,
     };
-
+    final reason = switch (live?.readability) {
+      FaceReadability.readable => null,
+      FaceReadability.headTurned => l10n.analyticsHeadTurned,
+      FaceReadability.noFace || null => l10n.analyticsNoFace,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionLabel(
-          l10n.analyticsThisPhoto(state.currentIndex + 1, state.photos.length),
-        ),
+        _SectionLabel(l10n.analyticsNow),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            for (final (i, label) in _labels.indexed) ...[
-              if (i > 0) const SizedBox(width: 8),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: 56,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: color, width: 1.5),
+          ),
+          child: Row(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 12),
               Expanded(
-                child: _LabelCount(
-                  label: label,
-                  count: counts[label]!,
-                  // Keyed on the reading, so the ring pulses on each new one.
-                  latestKey: latest?.label == label
-                      ? ValueKey(readings.length)
-                      : null,
+                child: Text(
+                  _name(l10n, label),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
-          ],
-        ),
-        const SizedBox(height: 10),
-        Text(
-          saved == null
-              ? l10n.analyticsNoReadingsYet
-              : l10n.analyticsWillBeSaved(_name(l10n, saved)),
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.8),
-            fontSize: 13,
           ),
         ),
+        if (reason != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            reason,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 13,
+            ),
+          ),
+        ],
       ],
+    );
+  }
+}
+
+/// The one label that will be saved for the photo on screen: the one read
+/// most often in its two-second readings.
+class _SavedLine extends StatelessWidget {
+  const _SavedLine({required this.state});
+
+  final RunSessionState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final saved = state.shown.isEmpty ? null : state.shown.last.reaction?.label;
+    return Text(
+      saved == null
+          ? l10n.analyticsNoReadingsYet
+          : l10n.analyticsWillBeSaved(_name(l10n, saved)),
+      style: TextStyle(
+        color: Colors.white.withValues(alpha: 0.6),
+        fontSize: 12.5,
+      ),
     );
   }
 }
@@ -327,71 +340,3 @@ String _name(AppLocalizations l10n, ReactionLabel label) => switch (label) {
   ReactionLabel.negative => l10n.reactionNegative,
   ReactionLabel.unknown => l10n.analyticsUnknown,
 };
-
-class _LabelCount extends StatelessWidget {
-  const _LabelCount({
-    required this.label,
-    required this.count,
-    required this.latestKey,
-  });
-
-  final ReactionLabel label;
-  final int count;
-
-  /// Set when this label is the latest reading; changes with each reading.
-  final Key? latestKey;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final color = switch (label) {
-      ReactionLabel.positive => AppColors.lavender,
-      ReactionLabel.neutral => AppColors.neutral,
-      ReactionLabel.negative => AppColors.peach,
-      ReactionLabel.unknown => AppColors.faintText,
-    };
-    final isLatest = latestKey != null;
-    return TweenAnimationBuilder<double>(
-      key: latestKey,
-      tween: Tween(begin: isLatest ? 1.0 : 0.0, end: 0),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOut,
-      builder: (context, pulse, child) => AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12 + 0.25 * pulse),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isLatest ? color : Colors.transparent,
-            width: 1.5,
-          ),
-        ),
-        child: child,
-      ),
-      child: Column(
-        children: [
-          Text(
-            '$count',
-            style: TextStyle(
-              color: color,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              height: 1.1,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            _name(l10n, label),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.75),
-              fontSize: 11.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

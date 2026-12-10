@@ -253,6 +253,7 @@ void main() {
       final live = camera.liveSmile.value!;
       expect(live.readability, FaceReadability.readable);
       expect(live.score, closeTo(0.8, 1e-9));
+      expect(live.label, ReactionLabel.positive);
       expect(live.smileOn, SmileRuleConfig.standard.smileOn);
       expect(live.smileOff, SmileRuleConfig.standard.smileOff);
 
@@ -264,6 +265,7 @@ void main() {
         ),
       ]);
       expect(camera.liveSmile.value!.readability, FaceReadability.headTurned);
+      expect(camera.liveSmile.value!.label, ReactionLabel.unknown);
       await send([frameAt(2, face: false)]);
       expect(camera.liveSmile.value!.readability, FaceReadability.noFace);
 

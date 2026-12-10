@@ -194,6 +194,7 @@ class FaceTrackingCameraService implements CameraService {
     _liveSmile.value = LiveSmile(
       score: _smileRule.smoothedScore,
       readability: _smileRule.lastReadability ?? FaceReadability.noFace,
+      isSmiling: _smileRule.isSmiling,
       smileOn: _smileRule.config.smileOn,
       smileOff: _smileRule.config.smileOff,
     );

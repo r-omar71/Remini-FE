@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:remini/features/patient_dashboard/models/reaction_label.dart';
 
 /// Whether the reaction reader could use the face in the latest frame.
 enum FaceReadability {
@@ -21,6 +22,7 @@ class LiveSmile extends Equatable {
   const LiveSmile({
     required this.score,
     required this.readability,
+    required this.isSmiling,
     required this.smileOn,
     required this.smileOff,
   });
@@ -30,6 +32,19 @@ class LiveSmile extends Equatable {
   final double? score;
   final FaceReadability readability;
 
+  /// Whether the smile rule counts the face as smiling right now (score
+  /// above [smileOn], until it drops below [smileOff]).
+  final bool isSmiling;
+
+  /// The label for this moment, by the same rule as the saved readings but
+  /// without waiting for a reading interval to end: unknown when the face
+  /// can't be read, positive while smiling, neutral otherwise.
+  ReactionLabel get label => readability != FaceReadability.readable
+      ? ReactionLabel.unknown
+      : isSmiling
+      ? ReactionLabel.positive
+      : ReactionLabel.neutral;
+
   /// The score at which the face starts counting as smiling.
   final double smileOn;
 
@@ -37,5 +52,5 @@ class LiveSmile extends Equatable {
   final double smileOff;
 
   @override
-  List<Object?> get props => [score, readability, smileOn, smileOff];
+  List<Object?> get props => [score, readability, isSmiling, smileOn, smileOff];
 }
