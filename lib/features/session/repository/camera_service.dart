@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart' show BuildContext, Widget;
 import 'package:remini/features/patient_dashboard/models/reaction_label.dart';
 import 'package:remini/features/session/models/camera_reading.dart';
+import 'package:remini/features/session/models/live_smile.dart';
 
 /// Why the camera could not start, or had to stop.
 ///
@@ -78,6 +80,12 @@ abstract interface class CameraService {
   /// A broadcast stream with no errors: camera failures arrive on
   /// [readings].
   Stream<ReactionLabel> get reactions;
+
+  /// What the reaction reader sees right now, every frame while the camera
+  /// is on; `null` while it is off. For the live meter in the session's
+  /// camera view, shown to the jury. A listenable rather than a stream so
+  /// only the meter repaints at the camera's frame rate, not the screen.
+  ValueListenable<LiveSmile?> get liveSmile;
 
   /// The live camera picture, fitted to fill a 4:3 box and mirrored like a
   /// mirror. The real service returns the `camera` package's preview here,

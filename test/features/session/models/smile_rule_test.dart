@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remini/features/patient_dashboard/models/reaction_label.dart';
+import 'package:remini/features/session/models/live_smile.dart';
 import 'package:remini/features/session/models/smile_rule.dart';
 
 void main() {
@@ -304,6 +305,21 @@ void main() {
         rule.add(t0.subtract(const Duration(seconds: 3)), face(0.9)),
         ReactionLabel.positive,
       );
+    });
+  });
+
+  group('lastReadability', () {
+    test('says whether the latest frame could be read, and why not', () {
+      final rule = SmileRule();
+      expect(rule.lastReadability, isNull);
+      rule.add(t0, face(0.6));
+      expect(rule.lastReadability, FaceReadability.readable);
+      rule.add(t0.add(frame), face(0.6, yaw: 60));
+      expect(rule.lastReadability, FaceReadability.headTurned);
+      rule.add(t0.add(frame * 2), null);
+      expect(rule.lastReadability, FaceReadability.noFace);
+      rule.reset();
+      expect(rule.lastReadability, isNull);
     });
   });
 }
