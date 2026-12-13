@@ -296,6 +296,7 @@ void main() {
         patients: testPatientRepository(api),
         camera: camera,
         plannedDuration: const Duration(seconds: 24),
+        photoDuration: null,
         ticks: () => ticks.stream,
       )..add(const RunSessionStarted());
       addTearDown(() async {

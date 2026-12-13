@@ -38,6 +38,7 @@ void main() {
         camera: camera,
         // 12 mock photos, 2 s each.
         plannedDuration: const Duration(seconds: 24),
+        photoDuration: null,
         ticks: () => ticks.stream,
       );
     });
@@ -227,6 +228,31 @@ void main() {
         expect(camera.isOn, isFalse);
       },
     );
+
+    test('a set photo duration gives each photo that long', () async {
+      final api = testApi();
+      final ticks = StreamController<void>();
+      final bloc = RunSessionBloc(
+        sessions: SessionRepository(api),
+        patients: testPatientRepository(api),
+        camera: FakeCameraService(reactionEvery: const Duration(hours: 1)),
+        photoDuration: const Duration(seconds: 10),
+        ticks: () => ticks.stream,
+      )..add(const RunSessionStarted());
+      addTearDown(() async {
+        await bloc.close();
+        await ticks.close();
+      });
+      await pumpEventQueue();
+      final count = bloc.state.photos.length;
+      expect(bloc.state.perPhoto, const Duration(seconds: 10));
+      expect(bloc.state.plannedDuration, Duration(seconds: 10 * count));
+      for (var i = 0; i < 10; i++) {
+        ticks.add(null);
+        await pumpEventQueue();
+      }
+      expect(bloc.state.currentIndex, 1);
+    });
 
     test(
       'a session that failed to save cannot be left without asking',

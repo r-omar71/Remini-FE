@@ -52,4 +52,10 @@ abstract final class AppConfig {
   /// session ends by itself when it is up. Comes from the patient's settings
   /// once they exist (FR-18, Sprint 2).
   static const Duration sessionDuration = Duration(minutes: 15);
+
+  /// DEMO ONLY: when set, every photo is shown for this long and the
+  /// session lasts photos x this, instead of sharing [sessionDuration].
+  /// Set to `null` to go back to the normal [sessionDuration] split.
+  // ignore: unnecessary_nullable_for_final_variable_declarations
+  static const Duration? photoDuration = Duration(seconds: 10);
 }

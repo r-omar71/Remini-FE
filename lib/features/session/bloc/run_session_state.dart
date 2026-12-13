@@ -104,6 +104,7 @@ final class RunSessionState extends Equatable {
     List<ShownPhoto>? shown,
     Duration? elapsed,
     Duration? photoElapsed,
+    Duration? plannedDuration,
     CameraReading? camera,
     CameraFailure? cameraFailure,
     bool clearCameraFailure = false,
@@ -120,7 +121,7 @@ final class RunSessionState extends Equatable {
     shown: shown ?? this.shown,
     elapsed: elapsed ?? this.elapsed,
     photoElapsed: photoElapsed ?? this.photoElapsed,
-    plannedDuration: plannedDuration,
+    plannedDuration: plannedDuration ?? this.plannedDuration,
     camera: camera ?? this.camera,
     cameraFailure: clearCameraFailure
         ? null

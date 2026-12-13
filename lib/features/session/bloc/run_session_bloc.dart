@@ -29,6 +29,7 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
     required this._camera,
     this._patientId = AppConfig.testPatientId,
     Duration plannedDuration = AppConfig.sessionDuration,
+    this._photoDuration = AppConfig.photoDuration,
     DateTime Function()? clock,
     Stream<void> Function()? ticks,
   }) : _clock = clock ?? DateTime.now,
@@ -62,6 +63,10 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
   final PatientRepository _patients;
   final CameraService _camera;
   final String _patientId;
+
+  /// When set, each photo gets this long and the session lasts
+  /// photos x this (see [AppConfig.photoDuration]).
+  final Duration? _photoDuration;
   final DateTime Function() _clock;
   final Stream<void> Function() _ticks;
 
@@ -112,6 +117,9 @@ class RunSessionBloc extends Bloc<RunSessionEvent, RunSessionState> {
           phase: RunSessionPhase.running,
           patientName: patient.name,
           photos: photos,
+          plannedDuration: _photoDuration == null
+              ? null
+              : _photoDuration * photos.length,
           startTime: now,
           shown: [
             ShownPhoto(
